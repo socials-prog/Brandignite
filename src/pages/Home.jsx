@@ -11,6 +11,9 @@ import TinyPlanetFloat from "../components/TinyPlanetFloat";
 import SectionImpactArc from "../components/SectionImpactArc";
 import SectionSplitReveal from "../components/SectionSplitReveal";
 import Footer from "../components/Footer";
+import { motion, useScroll, useTransform } from "framer-motion";
+import fallingImg from "../assets/img/Screenshot_2025-12-19_185202-removebg-preview.png";
+
 
 
 // 3D
@@ -44,6 +47,8 @@ function HeroModelToggle() {
     };
   }, []);
 
+
+  
   return (
     <div
       className="pointer-events-none absolute inset-x-0 bottom-[90px] z-[60] flex justify-center"
@@ -68,6 +73,37 @@ function HeroModelToggle() {
         </Canvas>
       </div>
     </div>
+  );
+}
+
+function FallingBrandElement() {
+  const { scrollYProgress } = useScroll();
+
+  // Vertical fall
+  const y = useTransform(scrollYProgress, [0, 0.6], [-135, 900]);
+
+  // Slight drift to right
+  const x = useTransform(scrollYProgress, [0, 0.6], [-150, 180]);
+
+  // Gentle rotation
+  const rotate = useTransform(scrollYProgress, [0, 0.6], [-18, 24]);
+
+  // Fade slightly as it goes down
+  const opacity = useTransform(scrollYProgress, [0, 0.15, 0.6], [1, 1, 0.25]);
+
+  return (
+    <motion.img
+      src={fallingImg}
+      alt="Brand accent"
+      className="pointer-events-none fixed left-6 top-6 z-[55] w-[120px] sm:w-[160px] md:w-[180px]"
+      style={{
+        x,
+        y,
+        rotate,
+        opacity,
+        willChange: "transform",
+      }}
+    />
   );
 }
 
@@ -112,7 +148,9 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="relative bg-white font-mont">
+        <main className="relative bg-white font-mont">
+  <FallingBrandElement />
+
       {/* ✅ ONE GLOBAL BACKGROUND FOR ALL WHITE SECTIONS (continuity) */}
       <div className="pointer-events-none absolute inset-0 z-0">
         <div className="absolute -left-60 top-[-140px] h-[760px] w-[760px] rounded-full bg-brand-violet/10 blur-[190px]" />

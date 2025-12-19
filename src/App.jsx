@@ -1,27 +1,31 @@
+// src/App.jsx
 import { Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
 
-// temporary placeholders (so routes don’t break)
-function Placeholder({ title }) {
-  return (
-    <div className="pt-32 px-6 font-mont text-2xl font-bold text-slate-800">
-      {title} page coming soon
-    </div>
-  );
-}
+import Navbar from "./components/Navbar";
+
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Healthcare from "./pages/Healthcare";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <>
       <Navbar />
 
       <Routes>
+        {/* Core pages */}
         <Route path="/" element={<Home />} />
-        <Route path="/about" element={<Placeholder title="About Us" />} />
-        <Route path="/solutions" element={<Placeholder title="Solutions" />} />
-        <Route path="/contact" element={<Placeholder title="Contact" />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+
+        {/* Industry pages */}
+        <Route path="/industries/healthcare" element={<Healthcare />} />
+
+        {/* Future expansion */}
+        {/* <Route path="/industries/it" element={<IT />} /> */}
+        {/* <Route path="/industries/manufacturing" element={<Manufacturing />} /> */}
       </Routes>
-    </div>
+    </>
   );
 }
