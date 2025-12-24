@@ -1,7 +1,8 @@
 // src/pages/Healthcare.jsx
 import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-
+import Footer from "../components/Footer";
+import trustBg from "../assets/img/bright-purple-square-mosaic-textural-background.jpg";
 export default function Healthcare() {
   // Enable smooth scrolling (works for anchor links + programmatic scroll)
   useEffect(() => {
@@ -163,103 +164,166 @@ export default function Healthcare() {
       </section>
 
       {/* ====== TRUST STRIP ====== */}
-      <section className="relative">
-        <div className="mx-auto max-w-6xl px-5 py-14">
-          <motion.div
-            className="grid gap-6 rounded-[28px] border border-slate-200 bg-white/70 backdrop-blur p-7 md:grid-cols-12 md:p-10 shadow-[0_18px_70px_-60px_rgba(2,6,23,0.18)]"
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-          >
-            <div className="md:col-span-7">
-              <BigTitle
-                kicker="What healthcare branding must protect"
-                title="Trust is the product."
-              />
-              <p className="mt-4 text-slate-700 leading-7">
-                Patients don’t just choose a hospital — they choose confidence. Your brand must feel
-                consistent across search, content, doctors, and front-desk conversations.
-              </p>
-            </div>
-            <div className="md:col-span-5 grid gap-3">
-              <MiniPoint>Build visibility without compromising ethics</MiniPoint>
-              <MiniPoint>Raise doctor credibility as the brand anchor</MiniPoint>
-              <MiniPoint>Make communication calm, clear, patient-safe</MiniPoint>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      {/* ====== TRUST STRIP (with background image) ====== */}
+<section className="relative overflow-hidden">
+  {/* background image + overlays */}
+  <div className="pointer-events-none absolute inset-0">
+    {/* image */}
+    <img
+      src={trustBg}
+      alt="Trust background"
+      className="h-full w-full object-cover"
+    />
+
+    {/* darken + brand tint for readability */}
+    <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/45" />
+
+    {/* brand color wash */}
+    <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_20%_30%,rgba(0,78,146,0.35),transparent_60%),radial-gradient(900px_circle_at_85%_40%,rgba(147,35,112,0.30),transparent_60%)]" />
+  </div>
+
+  <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-20">
+    <motion.div
+      className="grid gap-6 rounded-[32px] border border-white/15 bg-white/10 backdrop-blur-xl p-7 md:grid-cols-12 md:p-12 shadow-[0_40px_120px_-60px_rgba(0,0,0,0.65)]"
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      {/* LEFT */}
+      <div className="md:col-span-7">
+        <BigTitle
+          kicker="What healthcare branding must protect"
+          title="Trust is the product."
+        />
+
+        <p className="mt-4 text-white/85 leading-7">
+          Patients don’t just choose a hospital — they choose confidence.
+          Your brand must feel consistent across search, content, doctors,
+          and front-desk conversations.
+        </p>
+      </div>
+
+      {/* RIGHT */}
+      <div className="md:col-span-5 grid gap-3">
+        <MiniPoint>Build visibility without compromising ethics</MiniPoint>
+        <MiniPoint>Raise doctor credibility as the brand anchor</MiniPoint>
+        <MiniPoint>Make communication calm, clear, patient-safe</MiniPoint>
+      </div>
+    </motion.div>
+  </div>
+</section>
+
 
       {/* ====== PRINCIPLES ====== */}
-      <section id="principles" className="relative">
-        <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.25 }}
-            className="grid gap-10 md:grid-cols-12"
-          >
-            <div className="md:col-span-5">
-              <BigTitle kicker="Healthcare Principles" title="Ethics-led growth." />
-              <p className="mt-4 text-slate-700 leading-7">
-                We operate with rules that protect patients, safeguard doctors, and strengthen long-term reputation.
-              </p>
+      {/* ====== PRINCIPLES (Designer / Branding look) ====== */}
+<section id="principles" className="relative overflow-hidden">
+  {/* designer background */}
+  <div className="pointer-events-none absolute inset-0">
+    {/* soft paper wash */}
+    <div className="absolute inset-0 bg-gradient-to-b from-white via-[#f7f9ff] to-white" />
 
-              <div className="mt-8 overflow-hidden rounded-[28px] border border-slate-200 bg-white/70 backdrop-blur shadow-[0_18px_70px_-60px_rgba(2,6,23,0.16)]">
-                <img
-                  src={images.corridor}
-                  alt="Hospital environment"
-                  className="h-60 w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="p-6">
-                  <p className="text-sm font-semibold text-slate-900">Our non-negotiables</p>
-                  <ul className="mt-3 space-y-2 text-sm text-slate-700">
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#004e92]" />
-                      No fear-based marketing
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#004e92]" />
-                      No guaranteed patient promises
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#004e92]" />
-                      Patient-safe, compliant communication
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+    {/* brand beams */}
+    <div className="absolute inset-0 bg-[radial-gradient(900px_circle_at_22%_15%,rgba(0,78,146,0.14),transparent_60%),radial-gradient(900px_circle_at_80%_22%,rgba(147,35,112,0.12),transparent_62%),radial-gradient(950px_circle_at_55%_90%,rgba(93,34,25,0.10),transparent_62%)]" />
 
-            <motion.div variants={stagger} className="md:col-span-7 grid gap-4 sm:grid-cols-2">
-              <PrincipleCard
-                title="Doctor-first credibility"
-                desc="Position doctors as the core trust asset — clarity, expertise, and consistency across touchpoints."
-              />
-              <PrincipleCard
-                title="Patient-safe communication"
-                desc="Calm, understandable language that reduces confusion — without oversimplifying care."
-              />
-              <PrincipleCard
-                title="Ethical messaging"
-                desc="Accuracy, restraint, and responsibility — your reputation outlives every campaign."
-              />
-              <PrincipleCard
-                title="No fear-based marketing"
-                desc="No panic hooks. We build confidence and clarity — the right patients will come for the right reasons."
-              />
-              <PrincipleCard
-                title="No guaranteed promises"
-                desc="Healthcare outcomes aren’t marketing claims. We focus on trust signals and visibility that converts."
-              />
-              <div className="hidden sm:block" />
-            </motion.div>
-          </motion.div>
+    {/* subtle grain (optional, tiny) */}
+    <div className="absolute inset-0 opacity-[0.06] mix-blend-multiply bg-[radial-gradient(circle_at_1px_1px,#000_1px,transparent_0)] [background-size:18px_18px]" />
+  </div>
+
+  <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-24">
+    <motion.div
+      variants={stagger}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.25 }}
+      className="grid gap-10 md:grid-cols-12"
+    >
+      {/* LEFT */}
+      <div className="md:col-span-5">
+        {/* make title BIG + designer */}
+        <div className="relative">
+          <BigTitle kicker="Healthcare Principles" title="Ethics-led growth." />
+
+          {/* accent underline bar */}
+          <div className="mt-5 h-[2px] w-20 rounded-full bg-gradient-to-r from-[#004e92] via-[#932370] to-[#5d2219]" />
         </div>
-      </section>
+
+        <p className="mt-6 text-slate-700 leading-7">
+          We operate with rules that protect patients, safeguard doctors, and strengthen long-term reputation.
+        </p>
+
+        {/* image card: make it premium */}
+        <div className="mt-10 relative overflow-hidden rounded-[32px] border border-slate-200 bg-white/70 backdrop-blur shadow-[0_30px_110px_-70px_rgba(2,6,23,0.28)]">
+          {/* top accent line */}
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#004e92] via-[#932370] to-[#5d2219]" />
+
+          {/* image */}
+          <img
+            src={images.corridor}
+            alt="Hospital environment"
+            className="h-64 w-full object-cover"
+            loading="lazy"
+          />
+
+          {/* cinematic overlay */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-black/10" />
+
+          {/* content */}
+          <div className="p-7">
+            <p className="text-sm font-semibold text-slate-900">Our non-negotiables</p>
+
+            <ul className="mt-4 space-y-2 text-sm text-slate-700">
+              <li className="flex gap-3">
+                <span className="mt-1.5 h-2 w-2 rounded-full bg-[#004e92]" />
+                No fear-based marketing
+              </li>
+              <li className="flex gap-3">
+                <span className="mt-1.5 h-2 w-2 rounded-full bg-[#004e92]" />
+                No guaranteed patient promises
+              </li>
+              <li className="flex gap-3">
+                <span className="mt-1.5 h-2 w-2 rounded-full bg-[#004e92]" />
+                Patient-safe, compliant communication
+              </li>
+            </ul>
+
+            {/* tiny designer chip */}
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 backdrop-blur px-4 py-2 text-[11px] font-semibold text-slate-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#932370]" />
+              Built for calm confidence
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT — cards */}
+      <motion.div variants={stagger} className="md:col-span-7 grid gap-4 sm:grid-cols-2">
+        {/* same content, but cards feel more “brand system” */}
+        <PrincipleCard
+          title="Doctor-first credibility"
+          desc="Position doctors as the core trust asset — clarity, expertise, and consistency across touchpoints."
+        />
+        <PrincipleCard
+          title="Patient-safe communication"
+          desc="Calm, understandable language that reduces confusion — without oversimplifying care."
+        />
+        <PrincipleCard
+          title="Ethical messaging"
+          desc="Accuracy, restraint, and responsibility — your reputation outlives every campaign."
+        />
+        <PrincipleCard
+          title="No fear-based marketing"
+          desc="No panic hooks. We build confidence and clarity — the right patients will come for the right reasons."
+        />
+        <PrincipleCard
+          title="No guaranteed promises"
+          desc="Healthcare outcomes aren’t marketing claims. We focus on trust signals and visibility that converts."
+        />
+        <div className="hidden sm:block" />
+      </motion.div>
+    </motion.div>
+  </div>
+</section>
 
       {/* ====== SCORECARD (premium split + sticky feel) ====== */}
       <section id="scorecard" className="relative">
@@ -406,6 +470,7 @@ export default function Healthcare() {
 
       {/* Footer spacing */}
       <div className="h-16" />
+         <Footer />
     </main>
   );
 }
@@ -415,21 +480,35 @@ export default function Healthcare() {
 function BigTitle({ kicker, title }) {
   return (
     <div>
-      <p className="text-xs font-semibold tracking-widest text-slate-500 uppercase">{kicker}</p>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <p className="text-xs font-semibold tracking-[0.34em] text-slate-500 uppercase">
+        {kicker}
+      </p>
+
+      <h2 className="mt-4 text-[34px] leading-[1.05] font-extrabold tracking-tight sm:text-[44px]">
         <span
           className="bg-clip-text text-transparent"
           style={{
             backgroundImage:
               "linear-gradient(90deg, #004e92 0%, #932370 55%, #5d2219 100%)",
+            backgroundSize: "300% 300%",
+            animation: "flowGrad 9s ease-in-out infinite",
           }}
         >
           {title}
         </span>
       </h2>
+
+      <style>{`
+        @keyframes flowGrad {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+      `}</style>
     </div>
   );
 }
+
 
 function StatChip({ title, subtitle }) {
   return (
@@ -442,14 +521,15 @@ function StatChip({ title, subtitle }) {
 
 function MiniPoint({ children }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white/70 backdrop-blur px-5 py-4">
+    <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur px-5 py-4">
       <div className="flex items-start gap-3">
         <span className="mt-1.5 h-2 w-2 rounded-full bg-[#004e92]" />
-        <p className="text-sm text-slate-700 leading-6">{children}</p>
+        <p className="text-sm text-white/85 leading-6">{children}</p>
       </div>
     </div>
   );
 }
+
 
 function PrincipleCard({ title, desc }) {
   return (
@@ -532,3 +612,4 @@ function Pill({ children }) {
     </span>
   );
 }
+

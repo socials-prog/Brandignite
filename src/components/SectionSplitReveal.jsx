@@ -1,53 +1,84 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Container from "./Container";
 
 // images
 import bigImg from "../assets/img/ai-generated-8145416_1280.jpg";
-import smallImg from "../assets/img/sa.jpg";
+import smallImg from "../assets/img/281.jpg";
 
 export default function SectionSplitReveal() {
   const sectionRef = useRef(null);
-  const [progress, setProgress] = useState(0);
+  const rafRef = useRef(0);
+  const activeRef = useRef(false); // only animate when near viewport
 
   useEffect(() => {
-    let raf = 0;
+    const el = sectionRef.current;
+    if (!el) return;
+
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
-    const tick = () => {
-      raf = 0;
-      const el = sectionRef.current;
-      if (!el) return;
+    const apply = () => {
+      rafRef.current = 0;
+      if (!activeRef.current) return;
 
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
 
+      // same progress math as before
       const p = clamp(1 - rect.top / (vh * 0.85), 0, 1);
-      setProgress(p);
+
+      // reveal math (same)
+      const reveal = clamp((p - 0.12) / 0.78, 0, 1);
+      const revealPct = 100 - reveal * 100;
+
+      // write to CSS variables (NO React re-render on scroll)
+      el.style.setProperty("--p", String(p));
+      el.style.setProperty("--revealPct", `${revealPct}%`);
     };
 
     const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(tick);
+      if (!activeRef.current) return;
+      if (rafRef.current) return;
+      rafRef.current = requestAnimationFrame(apply);
     };
 
-    tick();
+    // Observe visibility so we only animate while relevant
+    const io = new IntersectionObserver(
+      (entries) => {
+        const v = entries[0]?.isIntersecting;
+        activeRef.current = !!v;
+        if (activeRef.current) {
+          // run once immediately when entering viewport
+          onScroll();
+        }
+      },
+      { root: null, threshold: 0.01, rootMargin: "600px 0px 600px 0px" }
+    );
+
+    io.observe(el);
+
+    // initial values to avoid “jump”
+    el.style.setProperty("--p", "0");
+    el.style.setProperty("--revealPct", "100%");
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+
     return () => {
+      io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
-
-  const reveal = Math.max(0, Math.min(1, (progress - 0.12) / 0.78));
-  const revealPct = 100 - reveal * 100;
 
   return (
     <section
       ref={sectionRef}
       className="relative overflow-hidden bg-white font-mont"
+      style={{
+        // ensure smooth transforms
+        transform: "translateZ(0)",
+      }}
     >
       {/* background haze */}
       <div className="pointer-events-none absolute inset-0">
@@ -63,8 +94,10 @@ export default function SectionSplitReveal() {
             <div
               className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_22px_70px_rgba(0,0,0,0.10)] lg:w-[calc(100%+6vw)]"
               style={{
-                transform: `translateY(${42 - progress * 18}px) scale(${0.98 + progress * 0.02})`,
-                opacity: Math.min(1, progress * 1.2),
+                // use CSS var --p (0..1)
+                transform:
+                  "translateY(calc(42px - (var(--p) * 18px))) scale(calc(0.98 + (var(--p) * 0.02)))",
+                opacity: "min(1, calc(var(--p) * 1.2))",
                 transition: "transform 180ms ease-out, opacity 200ms ease-out",
                 willChange: "transform, opacity",
               }}
@@ -72,7 +105,9 @@ export default function SectionSplitReveal() {
               <img
                 src={smallImg}
                 alt=""
-                className="h-[440px] w-full object-cover sm:h-[520px] object-[70%_50%]"
+                className="h-[140px] w-full object-cover sm:h-[520px] object-[70%_50%]"
+                loading="lazy"
+                decoding="async"
               />
 
               {/* overlay content box */}
@@ -80,34 +115,34 @@ export default function SectionSplitReveal() {
                 <div
                   className="relative w-full max-w-[440px] overflow-hidden rounded-2xl border border-white/40 bg-white/65 p-6 shadow-lg backdrop-blur"
                   style={{
-                    transform: `translateY(${-12 - reveal * 14}px)`,
-                    opacity: Math.min(1, progress * 1.25),
-                    transition:
-                      "transform 220ms ease-out, opacity 220ms ease-out",
+                    transform: "translateY(calc(-12px - ( (100% - var(--revealPct)) * 0.14 )))",
+                    // keep your original opacity behavior, but from CSS var
+                    opacity: "min(1, calc(var(--p) * 1.25))",
+                    transition: "transform 220ms ease-out, opacity 220ms ease-out",
+                    willChange: "transform, opacity",
                   }}
                 >
                   {/* reveal sweep */}
                   <div
                     className="pointer-events-none absolute inset-0"
                     style={{
-                      clipPath: `inset(0 ${revealPct}% 0 0)`,
+                      clipPath: "inset(0 var(--revealPct) 0 0)",
                       background:
                         "linear-gradient(90deg, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.15) 40%, rgba(255,255,255,0.0) 100%)",
-                      transition: "clip-path 160ms ease-out",
+                      transition: "clip-path 180ms ease-out",
+                      willChange: "clip-path",
                     }}
                   />
 
                   <div
                     className="relative"
                     style={{
-                      clipPath: `inset(0 ${revealPct}% 0 0)`,
-                      transition: "clip-path 160ms ease-out",
+                      clipPath: "inset(0 var(--revealPct) 0 0)",
+                      transition: "clip-path 180ms ease-out",
                       willChange: "clip-path",
                     }}
                   >
-                    <div className="text-xs font-semibold tracking-[0.22em] text-slate-700/80">
-                      SAMPLE SECTION
-                    </div>
+                   
 
                     <div className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
                       WHAT WE DO
@@ -139,9 +174,7 @@ export default function SectionSplitReveal() {
                       ))}
                     </ul>
 
-                    <div className="mt-5 inline-flex rounded-full border border-slate-200 bg-white/70 px-4 py-2 text-xs font-semibold text-slate-800">
-                      Scroll to reveal →
-                    </div>
+                    
                   </div>
                 </div>
               </div>
@@ -153,8 +186,9 @@ export default function SectionSplitReveal() {
             <div
               className="relative overflow-hidden rounded-[34px] border border-slate-200 bg-white shadow-[0_28px_90px_rgba(0,0,0,0.12)]"
               style={{
-                transform: `translateY(${82 - progress * 18}px) scale(${0.98 + progress * 0.02})`,
-                opacity: Math.min(1, progress * 1.1),
+                transform:
+                  "translateY(calc(52px - (var(--p) * 18px))) scale(calc(0.98 + (var(--p) * 0.02)))",
+                opacity: "min(1, calc(var(--p) * 1.1))",
                 transition: "transform 200ms ease-out, opacity 220ms ease-out",
                 willChange: "transform, opacity",
               }}
@@ -163,15 +197,22 @@ export default function SectionSplitReveal() {
                 src={bigImg}
                 alt=""
                 className="h-[420px] w-full object-cover sm:h-[520px] md:h-[620px]"
+                loading="lazy"
+                decoding="async"
               />
 
-              <div className="absolute left-6 top-6 rounded-full border border-white/50 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-900 backdrop-blur">
+              <div className="absolute left-6 top-1 rounded-full border border-white/50 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-900 backdrop-blur">
                 Trust-first • Premium • Clean
               </div>
             </div>
           </div>
         </div>
       </Container>
+
+      {/* default CSS var fallback */}
+      <style>{`
+        section { --p: 0; --revealPct: 100%; }
+      `}</style>
     </section>
   );
 }

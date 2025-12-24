@@ -1,264 +1,281 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import Container from "./Container";
-import avatarImg from "../assets/img/ai.png"; // already-used path
-import bgImg from "../assets/img/space-7283103_1280.jpg"; // ✅ new background
+
+// ✅ full background image
+import portalImg from "../assets/img/Abstract.jpg";
+
+// Icons
+import { Rocket, Flame, TrendingUp } from "lucide-react";
+
+function mod(n, m) {
+  return ((n % m) + m) % m;
+}
+
+// returns a wrapped distance: -2..2 for a 5-slot style (works with 3 items too)
+function shortestDiff(i, active, len) {
+  let d = i - active;
+  if (d > len / 2) d -= len;
+  if (d < -len / 2) d += len;
+  return d;
+}
 
 export default function SectionImpactArc() {
-  const sectionRef = useRef(null);
+  const cards = useMemo(
+    () => [
+      {
+        phase: "Phase 1",
+        name: "Momentum",
+        months: "0–3 months",
+        desc: "Clarity, credibility, and direction.",
+        Icon: Rocket,
+        accent: "from-[#B388FF] via-[#7E57C2] to-[#4527A0]",
+      },
+      {
+        phase: "Phase 2",
+        name: "Demand",
+        months: "3–9 months",
+        desc: "Consistency, trust, and better-fit enquiries.",
+        Icon: TrendingUp,
+        accent: "from-[#C4B5FD] via-[#A78BFA] to-[#7C3AED]",
+      },
+      {
+        phase: "Phase 3",
+        name: "Authority",
+        months: "9–18 months",
+        desc: "Leadership, reputation, and market gravity.",
+        Icon: Flame,
+        accent: "from-[#D8B4FE] via-[#8B5CF6] to-[#4C1D95]",
+      },
+    ],
+    []
+  );
 
-  const [p, setP] = useState(0);
-  const lastYRef = useRef(typeof window !== "undefined" ? window.scrollY : 0);
-  const [dir, setDir] = useState("down");
+  const [active, setActive] = useState(0);
+  const len = cards.length;
 
+  // ✅ auto rotate (repeat)
   useEffect(() => {
-    let raf = 0;
-    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const id = setInterval(() => {
+      setActive((a) => mod(a + 1, len));
+    }, 2600);
+    return () => clearInterval(id);
+  }, [len]);
 
-    const tick = () => {
-      raf = 0;
-
-      // direction detector
-      const y = window.scrollY;
-      const last = lastYRef.current;
-      if (Math.abs(y - last) > 1) {
-        setDir(y < last ? "up" : "down");
-        lastYRef.current = y;
-      }
-
-      const el = sectionRef.current;
-      if (!el) return;
-
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-
-      // progress 0..1 as section enters
-      const progress = clamp(1 - rect.top / (vh * 0.85), 0, 1);
-      setP(progress);
-    };
-
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(tick);
-    };
-
-    tick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // ✅ OPEN/CLOSE strength (down closes slightly, up opens)
-  const dirZoom = dir === "up" ? 1.08 : 0.92;
-
-  // ✅ section open/close (clip + scale + opacity)
-  const open = Math.max(0, Math.min(1, (p - 0.05) / 0.9)); // 0..1
-  const clipRight = 100 - open * 100; // 100% → 0%
-  const sectionScale = 0.96 + open * 0.04; // 0.96 → 1.0
-
-  const phases = [
-    {
-      tag: "PHASE 1",
-      title: "Momentum (0–3 months)",
-      desc: "Clarity, credibility, and direction.",
-      grad:
-        "linear-gradient(135deg, rgba(0,78,146,0.25) 0%, rgba(94,53,177,0.20) 55%, rgba(194,24,139,0.18) 100%)",
-      line: "linear-gradient(90deg, #004e92 0%, #5e35b1 50%, #c2188b 100%)",
-    },
-    {
-      tag: "PHASE 2",
-      title: "Demand (3–9 months)",
-      desc: "Consistency, trust, and better-fit enquiries.",
-      grad:
-        "linear-gradient(135deg, rgba(94,53,177,0.22) 0%, rgba(194,24,139,0.20) 55%, rgba(0,78,146,0.16) 100%)",
-      line: "linear-gradient(90deg, #5e35b1 0%, #c2188b 55%, #004e92 100%)",
-    },
-    {
-      tag: "PHASE 3",
-      title: "Authority (9–18 months)",
-      desc: "Leadership, reputation, and market gravity.",
-      grad:
-        "linear-gradient(135deg, rgba(194,24,139,0.22) 0%, rgba(0,78,146,0.20) 55%, rgba(94,53,177,0.16) 100%)",
-      line: "linear-gradient(90deg, #c2188b 0%, #004e92 55%, #5e35b1 100%)",
-    },
-  ];
-
-  // ✅ EXACT “WHAT WE DO” list from your brief
-  const whatWeDo = [
-  "Short-term campaigns without strategy",
-"Guaranteed outcomes",
-"Fear-based or misleading messaging",
-"Trend-chasing that dilutes credibility",
-"Discounted retainers",
-
-  ];
+  const prev = () => setActive((a) => mod(a - 1, len));
+  const next = () => setActive((a) => mod(a + 1, len));
 
   return (
-    <section ref={sectionRef} className="relative overflow-hidden font-mont text-white">
-      <style>{`
-        @keyframes flowGrad {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-      `}</style>
-
+    <section className="relative overflow-hidden font-mont">
       {/* ✅ FULL BACKGROUND IMAGE */}
       <div className="absolute inset-0">
-        <img src={bgImg} alt="" className="h-full w-full object-cover" />
-        {/* light premium tint so text stays readable (NOT a heavy overlay) */}
-        <div className="absolute inset-0 bg-black/30" />
+        <img
+          src={portalImg}
+          alt=""
+className="h-full w-full object-cover object-[55%_50%]"
+          draggable="false"
+        />
+        {/* darken for readability */}
+<div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/65 to-transparent" />
+        {/* subtle color wash (premium) */}
+        <div
+          className="absolute inset-0 opacity-80"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 40%, rgba(179,136,255,0.18), transparent 55%), radial-gradient(circle at 50% 75%, rgba(126,87,194,0.14), transparent 60%)",
+          }}
+        />
       </div>
 
-      {/* ✅ OPEN/CLOSE mask for the whole section content */}
-      <div
-        className="relative"
-        style={{
-          clipPath: `inset(0 ${clipRight}% 0 0)`,
-          transform: `scale(${sectionScale})`,
-          opacity: 0.35 + open * 0.65,
-          transition: "clip-path 200ms ease-out, transform 220ms ease-out, opacity 220ms ease-out",
-          willChange: "clip-path, transform, opacity",
-        }}
-      >
-        <Container className="relative py-20 sm:py-24">
-          {/* Header */}
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="inline-flex rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-white/90 backdrop-blur">
-                THE BRAND-IGNITE IMPACT ARC
-              </div>
+      <Container className="relative py-20 sm:py-28">
+        {/* Title */}
+        <div className="mx-auto max-w-5xl text-center">
+          <div className="text-xs tracking-[0.32em] text-white/70">TIMELINE</div>
 
-              {/* ✅ BIG BOLD TITLE */}
-              <h2
-                className="mt-6 max-w-4xl text-[44px] font-extrabold leading-[0.92] sm:text-[72px] md:text-[86px]"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(90deg, #004e92 0%, #5e35b1 35%, #1a604bff 70%, #007f5f 100%)",
-                  backgroundSize: "280% 280%",
-                  animation: "flowGrad 7s ease-in-out infinite",
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                }}
-              >
-                A simple arc. Built for long-term trust.
-              </h2>
-            </div>
+          <h2 className="mt-3 text-[38px] font-extrabold leading-[0.95] tracking-tight text-white sm:text-[60px] md:text-[72px]">
+            THE{" "}
+            <span className="bg-gradient-to-r from-[#D8B4FE] via-[#A78BFA] to-[#7C3AED] bg-clip-text text-transparent">
+              BRAND-IGNITE
+            </span>{" "}
+            IMPACT ARC
+          </h2>
 
-            {/* WHAT WE DO */}
-            <div
-              className="max-w-md rounded-3xl border border-white/25 bg-white/10 p-6 shadow-sm backdrop-blur"
-              style={{
-                transform: `translateY(${18 - open * 18}px) scale(${0.98 + open * 0.02})`,
-                transition: "transform 220ms ease-out",
-              }}
-            >
-              <div className="text-xs font-bold tracking-[0.22em] text-white/80">
-                WHAT WE REFUSE TO DO
-              </div>
+          <p className="mt-4 mx-auto max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
+            A trust-first arc that compounds credibility into demand and authority — without shortcuts.
+          </p>
+        </div>
 
-              <ul className="mt-4 space-y-3">
-                {whatWeDo.map((x, i) => (
-                  <li
-                    key={x}
-                    className="flex items-start gap-3 text-sm font-semibold text-white/90"
-                    style={{
-                      opacity: open,
-                      transform: `translateY(${Math.max(0, 14 - open * 14 + i)}px)`,
-                      transition: `transform 520ms cubic-bezier(.2,.8,.2,1) ${
-                        120 + i * 90
-                      }ms, opacity 420ms ease ${120 + i * 90}ms`,
-                    }}
-                  >
-                    <span className="mt-[6px] inline-block h-2 w-2 rounded-full bg-white/90" />
-                    <span>{x}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        {/* Carousel */}
+        <div className="relative mt-14">
+          {/* stage height (avoid overlap / jitter) */}
++ <div className="relative mx-auto h-[520px] max-w-[1100px]">
+            {/* soft base glow */}
+            <div className="pointer-events-none absolute left-1/2 top-[330px] h-[220px] w-[720px] -translate-x-1/2 rounded-full bg-violet-400/15 blur-[70px]" />
 
-          {/* Cards stack */}
-          <div className="mt-14 space-y-6">
-            {phases.map((x, idx) => {
-              const reveal = Math.min(1, Math.max(0, (open - idx * 0.12) / 0.62));
+            {cards.map((c, i) => {
+              const d = shortestDiff(i, active, len);
+              const abs = Math.abs(d);
 
-              const y = 26 - reveal * 26;
-              const settleScale = 0.90 + reveal * 0.07; // smaller + tight
-              const scale = Math.max(0.86, Math.min(1.14, settleScale * dirZoom));
+              // ✅ stable positions (prevents “random overlap”)
+              // Keep everything on a single row, fixed spacing
+              const x = d * 360; // more spacing than before
+              const scale = d === 0 ? 1 : abs === 1 ? 0.84 : 0.72;
+              const opacity = d === 0 ? 1 : abs === 1 ? 0.45 : 0.18;
+              const y = d === 0 ? 0 : abs === 1 ? 16 : 28;
+              const blur = d === 0 ? 0 : abs === 1 ? 2.5 : 6;
 
-              const align =
-                idx === 0
-                  ? "lg:ml-auto lg:w-[82%]"
-                  : idx === 1
-                  ? "lg:ml-auto lg:w-[76%]"
-                  : "lg:ml-auto lg:w-[70%]";
+              // ✅ strict zIndex ordering so center always stays on top
+              const zIndex = d === 0 ? 50 : abs === 1 ? 30 : 10;
 
               return (
-                <div
-                  key={x.title}
-                  className={`relative ${align}`}
+                <motion.div
+                  key={i}
+className="absolute left-[28%] top-0 w-[340px] -translate-x-1/2 sm:w-[420px]"
+                  animate={{
+                    x,
+                    y,
+                    scale,
+                    opacity,
+                    filter: `blur(${blur}px)`,
+                    zIndex,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 120,
+                    damping: 18,
+                    mass: 0.9,
+                  }}
                   style={{
-                    opacity: reveal,
-                    transform: `translateY(${y}px) scale(${scale})`,
-                    transformOrigin: "center",
-                    transition: "transform 160ms ease-out, opacity 220ms ease-out",
-                    willChange: "transform, opacity",
+                    // prevents odd “click + repaint” overlap artifacts
+                    willChange: "transform, opacity, filter",
+                    pointerEvents: d === 0 ? "auto" : "none",
                   }}
                 >
-                  <div className="relative overflow-hidden rounded-[34px] border border-white/25 bg-white/10 shadow-[0_22px_70px_rgba(0,0,0,0.22)] backdrop-blur">
-                    <div className="h-[6px] w-full" style={{ backgroundImage: x.line }} />
-                    <div className="pointer-events-none absolute inset-0 opacity-90" style={{ backgroundImage: x.grad }} />
-
-                    <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-7 sm:p-7">
-                      <div
-                        className="shrink-0 rounded-[26px] p-5"
-                        style={{
-                          backgroundImage:
-                            "linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.10) 100%)",
-                          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.22)",
-                        }}
-                      >
-                        <div className="h-[78px] w-[78px] overflow-hidden rounded-[20px] bg-white/10">
-                          <img
-                            src={avatarImg}
-                            alt=""
-                            className="h-full w-full object-cover opacity-90"
-                            style={{ filter: "saturate(1.05)" }}
-                          />
-                        </div>
-
-                        <div className="mt-3 inline-flex rounded-full bg-black/50 px-4 py-2 text-xs font-semibold text-white">
-                          {x.tag}
-                        </div>
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="text-[20px] font-extrabold leading-tight text-white sm:text-[22px]">
-                          {x.title}
-                        </div>
-                        <div className="mt-2 text-[15px] leading-7 text-white/85 sm:text-base">
-                          {x.desc}
-                        </div>
-
-                        <div className="mt-4 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85">
-                          Trust compounds here.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pointer-events-none mx-auto mt-2 h-5 w-[84%] rounded-full bg-black/30 blur-[16px]" />
-                </div>
+                  <GlassCard data={c} isActive={d === 0} />
+                </motion.div>
               );
             })}
+
+            {/* Controls */}
+            <div className="absolute left-1/2 top-[430px] -translate-x-1/2 flex items-center gap-3">
+              <button
+                onClick={prev}
+                className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
+              >
+                Prev
+              </button>
+
+              {/* dots */}
+              <div className="flex items-center gap-2">
+                {cards.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActive(i)}
+                    className={`h-2.5 w-2.5 rounded-full transition ${
+                      i === active ? "bg-white" : "bg-white/35"
+                    }`}
+                    aria-label={`Go to ${i + 1}`}
+                  />
+                ))}
+              </div>
+
+              <button
+                onClick={next}
+                className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
+              >
+                Next
+              </button>
+            </div>
           </div>
-        </Container>
-      </div>
+        </div>
+      </Container>
     </section>
+  );
+}
+
+function GlassCard({ data, isActive }) {
+  const { phase, name, months, desc, Icon, accent } = data;
+
+  return (
+    <div
+      className="
+        relative overflow-hidden rounded-[32px]
+        border border-white/25
+        bg-white/10
+        shadow-[0_35px_110px_rgba(0,0,0,0.35)]
+        backdrop-blur-2xl
+      "
+      style={{
+        background:
+          "linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06))",
+      }}
+    >
+      {/* premium glass shine */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-95"
+        style={{
+          background:
+            "radial-gradient(circle at 18% 18%, rgba(255,255,255,0.22), transparent 55%), linear-gradient(135deg, rgba(179,136,255,0.18), rgba(126,87,194,0.08), rgba(69,39,160,0.06))",
+        }}
+      />
+
+      {/* active aura */}
+      {isActive && (
+        <div
+          className="pointer-events-none absolute -inset-6 opacity-70 blur-[28px]"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 40%, rgba(216,180,254,0.30), transparent 60%)",
+          }}
+        />
+      )}
+
+      <div className="relative p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div className="text-[11px] font-semibold tracking-[0.22em] text-white/70">
+            {phase}
+          </div>
+
+          {/* ✅ months highlighted strongly */}
+          <div
+className={`rounded-full border border-white/20 bg-gradient-to-r from-[#4A148C] via-[#6A1B9A] to-[#311B92] px-3 py-1 text-[11px] font-extrabold text-white shadow-[0_12px_30px_rgba(0,0,0,0.35)]`}
+          >
+            {months}
+          </div>
+        </div>
+
+        <div className="mt-7 flex items-center gap-4">
+          <div className="relative grid h-14 w-14 place-items-center rounded-2xl border border-white/25 bg-white/10 backdrop-blur">
+            <div
+              className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${accent} opacity-25`}
+            />
+            <Icon className="relative text-white" size={26} />
+          </div>
+
+          <div>
+            <div className="text-[28px] font-extrabold leading-[1.05] text-white">
+              {name}
+            </div>
+            <div className="mt-2 text-sm leading-7 text-white/80">{desc}</div>
+          </div>
+        </div>
+
+        {/* accent line */}
+        <div className="mt-7 h-[2px] w-full rounded-full bg-white/10" />
+        <div className={`-mt-[2px] h-[2px] w-[62%] rounded-full bg-gradient-to-r ${accent}`} />
+
+        {/* badge */}
+        
+      </div>
+
+      {/* corner shine */}
+      <div
+        className="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full opacity-60"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,255,255,0.35), transparent 65%)",
+        }}
+      />
+    </div>
   );
 }

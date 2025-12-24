@@ -7,6 +7,8 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Healthcare from "./pages/Healthcare";
+import IndustriesIT from "./pages/IndustriesIT"; // ✅ add this
+import IndustriesManufacturing from "./pages/IndustriesManufacturing";
 
 export default function App() {
   return (
@@ -23,8 +25,10 @@ export default function App() {
         <Route path="/industries/healthcare" element={<Healthcare />} />
 
         {/* Future expansion */}
-        {/* <Route path="/industries/it" element={<IT />} /> */}
-        {/* <Route path="/industries/manufacturing" element={<Manufacturing />} /> */}
+{/* ✅ industries */}
+      <Route path="/industries/it" element={<IndustriesIT />} />   
+      <Route path="/industries/manufacturing" element={<IndustriesManufacturing />} />
+     {/* <Route path="/industries/manufacturing" element={<Manufacturing />} /> */}
       </Routes>
     </>
   );

@@ -143,9 +143,7 @@ export default function Navbar() {
               {/* Dropdown panel */}
               <div className={ddPanelClass} role="menu">
                 <div className="p-3">
-                  <div className="px-3 pb-2 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                    Industry Verticals
-                  </div>
+                  
 
                   <NavLink
                     to="/industries/healthcare"
@@ -189,7 +187,7 @@ export default function Navbar() {
               className={[
                 "rounded-xl px-4 py-2 text-sm font-bold transition",
                 scrolled
-                  ? "bg-brand-navy text-white hover:opacity-90"
+? "bg-brand-violet text-white hover:opacity-90"
                   : "bg-white/10 text-white border border-white/20 hover:bg-white/15",
               ].join(" ")}
               onClick={closeAll}

@@ -1,276 +1,402 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Container from "./Container";
-import meetImg from "../assets/img/three-women-working-together.jpg";
+import heroImg from "../assets/img/Screenshot_2025-12-22_131700-removebg-preview.png";
 import { Users, Crown, Hospital, Briefcase } from "lucide-react";
 
 export default function SectionWhoWeWorkWith() {
   const sectionRef = useRef(null);
 
-  // Scroll-driven motion
-  const [m, setM] = useState({
-    p: 0,
-    titleY: 24,
-    titleO: 0,
-    cardsY: 26,
-    cardsO: 0,
-    imgY: 80,
-    imgO: 0,
-    imgS: 0.94,
-  });
+  const rafScroll = useRef(0);
+  const activeRef = useRef(false);
 
-  // Mouse parallax (local to section)
-  const mouse = useRef({ x: 0.5, y: 0.4 });
-  const [mx, setMx] = useState({ rx: 0, ry: 0 });
-
-  useEffect(() => {
-    let raf = 0;
-    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-
-    const tick = () => {
-      raf = 0;
-      const el = sectionRef.current;
-      if (!el) return;
-
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-
-      // progress 0 → 1
-      const p = clamp(1 - rect.top / (vh * 0.85), 0, 1);
-
-      // Title + cards feel "editorial unfolding"
-      setM({
-        p,
-        titleY: 28 - p * 28,
-        titleO: p,
-        cardsY: 22 - p * 22,
-        cardsO: clamp((p - 0.12) / 0.88, 0, 1),
-        imgY: 86 - p * 120,
-        imgO: clamp((p - 0.06) / 0.94, 0, 1),
-        imgS: 0.94 + p * 0.06,
-      });
-    };
-
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(tick);
-    };
-
-    tick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // Mouse parallax (smooth)
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    let raf = 0;
-    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-
-    const onMove = (e) => {
-      const r = el.getBoundingClientRect();
-      const x = clamp((e.clientX - r.left) / r.width, 0, 1);
-      const y = clamp((e.clientY - r.top) / r.height, 0, 1);
-      mouse.current = { x, y };
-
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        // rotate ranges: subtle (premium)
-        const ry = (mouse.current.x - 0.5) * 8; // left/right
-        const rx = (0.5 - mouse.current.y) * 6; // up/down
-        setMx({ rx, ry });
-      });
-    };
-
-    el.addEventListener("mousemove", onMove);
-    return () => {
-      el.removeEventListener("mousemove", onMove);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
+  const [rot, setRot] = useState(0);
+  const rotTimerRef = useRef(null);
 
   const items = useMemo(
     () => [
-      { text: "Founders building long-term businesses", Icon: Crown },
-      { text: "Leadership teams scaling responsibly", Icon: Users },
-      { text: "Hospitals and healthcare institutions", Icon: Hospital },
-      { text: "Professional services and purpose-driven brands", Icon: Briefcase },
+      { text: "Founders building long-term businesses", Icon: Crown, num: "01" },
+      { text: "Leadership teams scaling responsibly", Icon: Users, num: "02" },
+      { text: "Hospitals and healthcare institutions", Icon: Hospital, num: "03" },
+      { text: "Professional services and purpose-driven brands", Icon: Briefcase, num: "04" },
     ],
     []
   );
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+    const apply = () => {
+      rafScroll.current = 0;
+      if (!activeRef.current) return;
+
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+
+      const p = clamp(1 - rect.top / (vh * 0.85), 0, 1);
+
+      const titleY = 28 - p * 28;
+      const titleO = p;
+
+      const cardsY = 22 - p * 22;
+      const cardsO = clamp((p - 0.12) / 0.88, 0, 1);
+
+      // one-by-one reveal progress
+      const start = 0.18;
+      const end = 0.8;
+      const q = clamp((p - start) / (end - start), 0, 1);
+
+      // right accent motion (slight rise + scale)
+      const heroY = 26 - p * 26;
+      const heroO = clamp((p - 0.08) / 0.35, 0, 1);
+      const heroS = 0.96 + p * 0.05;
+
+      el.style.setProperty("--titleY", `${titleY}px`);
+      el.style.setProperty("--titleO", `${titleO}`);
+      el.style.setProperty("--cardsY", `${cardsY}px`);
+      el.style.setProperty("--cardsO", `${cardsO}`);
+
+      el.style.setProperty("--p", `${p}`);
+      el.style.setProperty("--q", `${q}`);
+
+      el.style.setProperty("--heroY", `${heroY}px`);
+      el.style.setProperty("--heroO", `${heroO}`);
+      el.style.setProperty("--heroS", `${heroS}`);
+    };
+
+    const onScroll = () => {
+      if (!activeRef.current) return;
+      if (rafScroll.current) return;
+      rafScroll.current = requestAnimationFrame(apply);
+    };
+
+    const startRotator = () => {
+      if (rotTimerRef.current) return;
+      rotTimerRef.current = setInterval(() => {
+        setRot((r) => (r + 1) % items.length);
+      }, 1100); // speed of “one by one” highlight
+    };
+
+    const stopRotator = () => {
+      if (rotTimerRef.current) {
+        clearInterval(rotTimerRef.current);
+        rotTimerRef.current = null;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        activeRef.current = !!entries[0]?.isIntersecting;
+        if (activeRef.current) {
+          onScroll();
+          startRotator();
+        } else {
+          stopRotator();
+        }
+      },
+      { threshold: 0.01, rootMargin: "900px 0px 900px 0px" }
+    );
+
+    io.observe(el);
+
+    // defaults
+    el.style.setProperty("--titleY", "24px");
+    el.style.setProperty("--titleO", "0");
+    el.style.setProperty("--cardsY", "26px");
+    el.style.setProperty("--cardsO", "0");
+    el.style.setProperty("--p", "0");
+    el.style.setProperty("--q", "0");
+    el.style.setProperty("--heroY", "26px");
+    el.style.setProperty("--heroO", "0");
+    el.style.setProperty("--heroS", "0.96");
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      stopRotator();
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafScroll.current) cancelAnimationFrame(rafScroll.current);
+    };
+  }, [items.length]);
+
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-white font-mont text-slate-900"
+      className="relative overflow-hidden bg-[#07070B] font-mont text-white"
+      style={{ transform: "translateZ(0)" }}
     >
-      {/* ===== Designer background (boutique wash) ===== */}
-      <div className="pointer-events-none absolute inset-0">
-        {/* soft canvas tint */}
-        <div className="absolute inset-0 bg-[radial-gradient(1200px_circle_at_25%_10%,rgba(0,78,146,0.10),transparent_55%),radial-gradient(1000px_circle_at_85%_18%,rgba(194,24,139,0.10),transparent_55%),radial-gradient(900px_circle_at_55%_85%,rgba(0,127,95,0.10),transparent_60%)]" />
-        {/* “designer paper” panel */}
-        <div className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-slate-50/90 via-white to-transparent" />
-      </div>
-
       <Container className="relative py-24 sm:py-32">
-        {/* ===== TITLE (editorial unfold) ===== */}
+        {/* ===== Title row ===== */}
         <div
-          className="text-center"
+          className="relative grid gap-10 lg:grid-cols-12"
           style={{
-            transform: `translateY(${m.titleY}px)`,
-            opacity: m.titleO,
+            transform: "translateY(var(--titleY))",
+            opacity: "var(--titleO)",
             transition: "transform 260ms ease-out, opacity 260ms ease-out",
             willChange: "transform, opacity",
           }}
         >
-          <div className="text-xs font-semibold tracking-[0.28em] text-slate-500">
-            WHO WE WORK WITH
+          <div className="lg:col-span-8">
+            <div className="text-xs font-semibold tracking-[0.28em] text-white/60">
+              WHO WE WORK WITH
+            </div>
+
+            <h2 className="mt-6 max-w-6xl text-[44px] font-extrabold leading-[0.92] sm:text-[76px] md:text-[92px]">
+              Built for founders & teams that choose{" "}
+              <span className="bg-gradient-to-r from-[#C7B9FF] via-[#9E8CFF] to-[#E6C6FF] bg-clip-text text-transparent">
+                trust-first growth.
+              </span>
+            </h2>
+
+            {/* ✅ looping unwrap/enter/vanish text */}
+            <div className="mt-5 max-w-2xl text-sm leading-7 text-white/65">
+              <span className="cycleReveal">
+                <span>We partner with teams that prefer long-term credibility over short-term hype.</span>
+              </span>
+            </div>
           </div>
 
-          <h2
-            className="mx-auto mt-6 max-w-6xl text-[44px] font-extrabold leading-[0.92] sm:text-[76px] md:text-[92px]"
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg, #004e92 0%, #5e35b1 35%, #1a603d 70%, #007f5f 100%)",
-              backgroundSize: "300% 300%",
-              animation: "flowGrad 8s ease-in-out infinite",
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              color: "transparent",
-            }}
-          >
-            Built for founders & teams that choose trust-first growth.
-          </h2>
-
-          {/* tiny subline for premium rhythm */}
-          <div className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-600">
-            We partner with teams that prefer long-term credibility over short-term hype.
+          {/* ✅ hero image */}
+          <div className="relative lg:col-span-4">
+            <div
+              className="pointer-events-none absolute right-[-8px] top-7 hidden lg:block"
+              style={{
+                opacity: "var(--heroO)",
+                transform: "translateY(var(--heroY)) scale(var(--heroS))",
+                transition: "opacity 320ms ease, transform 520ms cubic-bezier(.2,.8,.2,1)",
+                willChange: "opacity, transform",
+              }}
+            >
+              <div className="absolute -inset-10 rounded-full bg-[#6C55FF]/18 blur-[70px]" />
+              <img
+                src={heroImg}
+                alt="Floating accent"
+                className="heroSpin w-[780px] drop-shadow-[0_70px_160px_rgba(0,0,0,0.65)]"
+                draggable={false}
+              />
+            </div>
           </div>
         </div>
 
-        {/* ===== CONTENT GRID ===== */}
-        <div className="mt-20 grid gap-14 lg:grid-cols-12">
-          {/* LEFT — CARDS */}
-          <div
-            className="lg:col-span-7"
-            style={{
-              transform: `translateY(${m.cardsY}px)`,
-              opacity: m.cardsO,
-              transition: "transform 280ms ease-out, opacity 280ms ease-out",
-              willChange: "transform, opacity",
-            }}
-          >
-            <div className="grid gap-6 sm:grid-cols-2">
-              {items.map(({ text, Icon }, idx) => (
+        {/* ===== Cards ===== */}
+        <div
+          className="mx-auto mt-24 max-w-6xl"
+          style={{
+            transform: "translateY(var(--cardsY))",
+            opacity: "var(--cardsO)",
+            transition: "transform 280ms ease-out, opacity 280ms ease-out",
+            willChange: "transform, opacity",
+          }}
+        >
+          <div className="relative flex flex-wrap items-end justify-center gap-4 sm:gap-6">
+            {items.map(({ text, Icon, num }, i) => {
+              const isActive = rot === i;
+              return (
                 <div
                   key={text}
-                  className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white/80 p-7 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_90px_rgba(0,0,0,0.12)]"
+                  className="fanCardWrap"
                   style={{
-                    transitionDelay: `${Math.min(idx * 40, 180)}ms`,
+                    opacity: `calc(clamp((var(--q) - ${i * 0.22}) / 0.22, 0, 1))`,
+                    transform: `translateY(calc(26px - 26px * clamp((var(--q) - ${
+                      i * 0.22
+                    }) / 0.22, 0, 1)))`,
+                    transition: "opacity 360ms ease, transform 520ms cubic-bezier(.2,.8,.2,1)",
+                    willChange: "opacity, transform",
                   }}
                 >
-                  {/* top accent line */}
                   <div
-                    className="absolute inset-x-0 top-0 h-[2px]"
+                    className={`fanCard ${isActive ? "isActive" : ""}`}
                     style={{
-                      background:
-                        "linear-gradient(90deg, #004e92, #5e35b1, #007f5f)",
+                      ["--g1"]: i === 0 ? "#7c737aff" : i === 1 ? "#591a83ff" : i === 2 ? "#652355ff" : "#7c737aff",
+                      ["--g2"]: i === 0 ? "#33164dff" : i === 1 ? "#3c0e32ff" : i === 2 ? "#391553ff" : "#652355ff",
+                      ["--tilt"]: i === 0 ? "-18deg" : i === 1 ? "-6deg" : i === 2 ? "6deg" : "18deg",
                     }}
-                  />
+                  >
+                    <div className="fanNum">{num}</div>
 
-                  {/* subtle sheen on hover */}
-                  <div className="pointer-events-none absolute inset-0 opacity-0 transition group-hover:opacity-100">
-                    <div
-                      className="absolute -left-40 -top-32 h-64 w-64 rotate-12 rounded-full blur-3xl"
-                      style={{
-                        background:
-                          "radial-gradient(circle, rgba(0,78,146,0.18), transparent 60%)",
-                      }}
-                    />
-                    <div
-                      className="absolute -right-40 -bottom-32 h-64 w-64 -rotate-12 rounded-full blur-3xl"
-                      style={{
-                        background:
-                          "radial-gradient(circle, rgba(194,24,139,0.16), transparent 60%)",
-                      }}
-                    />
-                  </div>
-
-                  <div className="relative flex items-start gap-4">
-                    {/* icon badge */}
-                    <div
-                      className="grid h-12 w-12 place-items-center rounded-2xl"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, rgba(0,78,146,0.18), rgba(194,24,139,0.14))",
-                        border: "1px solid rgba(2,6,23,0.08)",
-                      }}
-                    >
-                      <Icon className="h-6 w-6 text-slate-900" />
+                    <div className="mt-6 flex items-start gap-3">
+                      <span className="fanIcon">
+                        <Icon className="h-5 w-5 text-white/90" />
+                      </span>
+                      <div className="fanTitle">{text}</div>
                     </div>
 
-                    <div className="text-base font-semibold leading-6 text-slate-900">
-                      {text}
+                    <div className="fanSub">
+                      Long-term credibility
+                      <br />
+                      over short-term hype.
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-
-            <p className="mt-10 max-w-lg text-sm leading-7 text-slate-600">
-              We work best with teams that value clarity, consistency, and
-              reputation-safe growth — and understand that trust compounds over time.
-            </p>
+              );
+            })}
           </div>
 
-          {/* RIGHT — IMAGE (parallax + depth) */}
-          <div className="lg:col-span-5">
-            <div
-              className="relative overflow-hidden rounded-[36px] border border-slate-200 bg-white shadow-[0_40px_120px_rgba(0,0,0,0.14)]"
-              style={{
-                transform: `translateY(${m.imgY}px) scale(${m.imgS}) perspective(900px) rotateX(${mx.rx}deg) rotateY(${mx.ry}deg)`,
-                opacity: m.imgO,
-                transition:
-                  "transform 520ms cubic-bezier(.2,.8,.2,1), opacity 320ms ease",
-                willChange: "transform, opacity",
-              }}
-            >
-              <img
-                src={meetImg}
-                alt="Who we work with"
-                className="h-[380px] w-full object-cover sm:h-[440px]"
-                draggable="false"
-              />
-
-              {/* editorial overlay */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/6 via-transparent to-black/12" />
-
-              {/* bottom caption chip */}
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <div className="inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-white/70 px-4 py-3 text-xs font-semibold text-slate-800 backdrop-blur">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-navy" />
-                  Trust-first growth partners
-                </div>
-              </div>
-            </div>
-          </div>
+          <p className="mx-auto mt-12 max-w-3xl text-center text-sm leading-7 text-white/55">
+            We work best with teams that value clarity, consistency, and reputation-safe growth — and understand that trust compounds over time.
+          </p>
         </div>
       </Container>
 
-      {/* gradient animation */}
       <style>{`
-        @keyframes flowGrad {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
+        section{
+          --titleY: 24px;
+          --titleO: 0;
+          --cardsY: 26px;
+          --cardsO: 0;
+          --p: 0;
+          --q: 0;
+          --heroY: 26px;
+          --heroO: 0;
+          --heroS: 0.96;
+        }
+
+        /* ===== looping unwrap/enter/vanish text ===== */
+        .cycleReveal{
+          display: inline-block;
+          overflow: hidden;
+          vertical-align: bottom;
+        }
+        .cycleReveal > span{
+          display: inline-block;
+          white-space: nowrap;
+          animation: revealVanish 3.6s ease-in-out infinite;
+          will-change: transform, opacity, clip-path;
+        }
+        @keyframes revealVanish{
+          0%{
+            opacity: 0;
+            transform: translateX(-26px);
+            clip-path: inset(0 100% 0 0);
+          }
+          20%{
+            opacity: 1;
+            transform: translateX(0);
+            clip-path: inset(0 0 0 0);
+          }
+          70%{
+            opacity: 1;
+            transform: translateX(0);
+            clip-path: inset(0 0 0 0);
+          }
+          100%{
+            opacity: 0;
+            transform: translateX(26px);
+            clip-path: inset(0 0 0 100%);
+          }
+        }
+
+        /* ✅ slow premium rotation + micro float */
+        .heroSpin{
+          animation: heroSpin 14s linear infinite, heroFloat 4.8s ease-in-out infinite;
+          transform-origin: 50% 55%;
+        }
+        @keyframes heroSpin{ from{ transform: rotate(0deg);} to{ transform: rotate(360deg);} }
+        @keyframes heroFloat{ 0%,100%{ transform: translateY(0px);} 50%{ transform: translateY(-10px);} }
+
+        @media (prefers-reduced-motion: reduce){
+          .heroSpin{ animation: none; }
+          .cycleReveal > span{ animation: none; clip-path: none; opacity: 1; transform: none; }
+        }
+
+        /* ===== Fan Cards sizing ===== */
+        .fanCardWrap{ width: min(220px, 44vw); height: 320px; }
+        @media (min-width: 640px){ .fanCardWrap{ width: 230px; height: 340px; } }
+        @media (min-width: 1024px){ .fanCardWrap{ width: 240px; height: 360px; } }
+
+        /* ===== Fan Cards base ===== */
+        .fanCard{
+          height: 100%;
+          border-radius: 28px;
+          padding: 18px 18px 16px 18px;
+          position: relative;
+          overflow: hidden;
+
+          background: linear-gradient(180deg, var(--g1) 0%, var(--g2) 100%);
+          border: 1px solid rgba(255,255,255,0.14);
+
+          transform: rotate(var(--tilt)) scale(0.92);
+          transform-origin: 50% 120%;
+
+          filter: saturate(0.85) brightness(0.88);
+          box-shadow: 0 40px 120px -90px rgba(0,0,0,0.85);
+
+          transition:
+            transform 600ms cubic-bezier(.2,.8,.2,1),
+            box-shadow 600ms cubic-bezier(.2,.8,.2,1),
+            filter 500ms ease;
+          will-change: transform, box-shadow, filter;
+        }
+
+        .fanCard::before{
+          content:"";
+          position:absolute;
+          inset:-40% -30%;
+          background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.24), transparent 55%);
+          transform: rotate(18deg);
+          opacity: 0.45;
+          pointer-events:none;
+        }
+
+        /* ✅ Active highlight + zoom one-by-one */
+        .fanCard.isActive{
+          transform:
+            rotate(calc(var(--tilt) * 0.15))
+            translateY(-18px)
+            scale(1.10);
+
+          filter: saturate(1.35) brightness(1.12);
+
+          box-shadow:
+            0 70px 160px -90px rgba(0,0,0,0.9),
+            0 40px 120px -60px rgba(108,85,255, 0.75);
+        }
+
+        .fanCard.isActive::after{
+          content:"";
+          position:absolute;
+          inset:-6px;
+          border-radius: 32px;
+          background: radial-gradient(700px circle at 50% 20%, rgba(255,255,255,0.32), transparent 60%);
+          opacity: 1;
+          pointer-events:none;
+        }
+
+        .fanNum{
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: .22em;
+          color: rgba(255,255,255,0.75);
+        }
+
+        .fanIcon{
+          display:grid;
+          place-items:center;
+          width: 40px;
+          height: 40px;
+          border-radius: 16px;
+          background: rgba(255,255,255,0.14);
+          border: 1px solid rgba(255,255,255,0.2);
+          backdrop-filter: blur(10px);
+        }
+
+        .fanTitle{
+          font-size: 16px;
+          font-weight: 800;
+          line-height: 1.25;
+          color: rgba(255,255,255,0.98);
+        }
+
+        .fanSub{
+          margin-top: 16px;
+          font-size: 13px;
+          line-height: 1.6;
+          color: rgba(255,255,255,0.82);
         }
       `}</style>
     </section>
