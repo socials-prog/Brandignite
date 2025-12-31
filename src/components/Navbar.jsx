@@ -1,36 +1,27 @@
+// src/components/Navbar.jsx
 import { NavLink } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import Container from "./Container";
 import logo from "../assets/img/logo.png";
 
+/* Brand-Ignite gradient */
+const BRAND_GRADIENT =
+  "linear-gradient(90deg, rgba(0,78,146,0.35), rgba(147,35,112,0.28), rgba(93,34,25,0.22))";
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-
-  // dropdown state
   const [solutionsOpen, setSolutionsOpen] = useState(false);
-
-  // mobile menu
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
 
   const solutionsWrapRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Close dropdown when clicking outside / on Escape
-  useEffect(() => {
     const onDocClick = (e) => {
       if (!solutionsWrapRef.current) return;
       if (!solutionsWrapRef.current.contains(e.target)) setSolutionsOpen(false);
     };
-    const onEsc = (e) => {
-      if (e.key === "Escape") setSolutionsOpen(false);
-    };
+    const onEsc = (e) => e.key === "Escape" && setSolutionsOpen(false);
+
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onEsc);
     return () => {
@@ -48,52 +39,52 @@ export default function Navbar() {
   const linkClass = ({ isActive }) =>
     [
       "text-sm font-medium transition",
-      scrolled
-        ? isActive
-          ? "text-slate-900"
-          : "text-slate-600 hover:text-slate-900"
-        : isActive
-        ? "text-white"
-        : "text-white/80 hover:text-white",
+      isActive
+        ? "text-slate-900"
+        : "text-slate-600 hover:text-slate-900",
     ].join(" ");
 
-  const ddPanelClass = [
-    "absolute left-0 top-full mt-3 w-64 rounded-2xl border shadow-lg overflow-hidden",
-    scrolled ? "bg-white border-slate-200" : "bg-white/95 border-white/20 backdrop-blur",
-    "transition-all duration-200",
-    solutionsOpen ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-1 pointer-events-none",
-  ].join(" ");
+  const ddPanelClass =
+    "absolute left-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white shadow-lg";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 font-mont">
+      {/* Top brand accent */}
       <div
-        className={[
-          "transition-all duration-300",
-          scrolled
-            ? "bg-white/85 backdrop-blur border-b border-slate-200/70"
-            : "bg-transparent",
-        ].join(" ")}
+        className="absolute left-0 right-0 top-0 h-[2px]"
+        style={{
+          background: "linear-gradient(90deg, #004e92, #932370, #5d2219)",
+        }}
+      />
+
+      {/* SOLID NAVBAR */}
+      <div
+        className="border-b border-slate-200"
+        style={{
+          background:
+            "linear-gradient(180deg, #ffffff 0%, #f7f8fc 100%), " +
+            BRAND_GRADIENT,
+        }}
       >
         <Container className="flex h-16 items-center justify-between">
           {/* LOGO */}
           <NavLink to="/" className="flex items-center gap-3" onClick={closeAll}>
-            <img src={logo} alt="Brand-Ignite" className="h-16 w-auto sm:h-[72px]" />
+            <img src={logo} alt="Brand-Ignite" className="h-14 w-auto" />
 
             <div className="leading-tight">
-              <div className="text-sm sm:text-base font-extrabold tracking-wide">
+              <div className="text-sm font-extrabold tracking-wide">
                 <span className="text-[#004e92]">BRAND-</span>
                 <span
                   className="bg-clip-text text-transparent"
                   style={{
                     backgroundImage:
-                      "linear-gradient(90deg, #661a48ff 0%, #932370ac 60%, #5d2219ff 100%)",
+                      "linear-gradient(90deg,#661a48 0%,#932370 60%,#5d2219 100%)",
                   }}
                 >
                   IGNITE
                 </span>
               </div>
-
-              <div className="text-[11px] sm:text-xs font-medium text-[#004e92]">
+              <div className="text-[11px] font-medium text-[#004e92]">
                 Branding &amp; Growth Partners
               </div>
             </div>
@@ -101,242 +92,103 @@ export default function Navbar() {
 
           {/* DESKTOP NAV */}
           <nav className="hidden items-center gap-6 md:flex">
-            <NavLink to="/" className={linkClass}>
-              Home
-            </NavLink>
+            <NavLink to="/" className={linkClass}>Home</NavLink>
+            <NavLink to="/about" className={linkClass}>About Us</NavLink>
 
-            <NavLink to="/about" className={linkClass}>
-              About Us
-            </NavLink>
-
-            {/* ✅ SOLUTIONS (NO NAVIGATION ON CLICK) */}
+            {/* SOLUTIONS */}
             <div className="relative" ref={solutionsWrapRef}>
               <button
                 type="button"
                 onClick={() => setSolutionsOpen((v) => !v)}
-                className={[
-                  "text-sm font-medium transition inline-flex items-center gap-1",
-                  scrolled ? "text-slate-600 hover:text-slate-900" : "text-white/80 hover:text-white",
-                ].join(" ")}
-                aria-haspopup="menu"
-                aria-expanded={solutionsOpen}
+                className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900"
               >
                 Solutions
                 <svg
-                  className={[
-                    "h-4 w-4 transition-transform duration-200",
-                    solutionsOpen ? "rotate-180" : "",
-                    scrolled ? "text-slate-600" : "text-white/80",
-                  ].join(" ")}
+                  className={`h-4 w-4 transition-transform ${solutionsOpen ? "rotate-180" : ""}`}
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  aria-hidden="true"
                 >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
-                    clipRule="evenodd"
-                  />
+                  <path d="M5.23 7.21L10 11.94l4.77-4.73" />
                 </svg>
               </button>
 
-              {/* Dropdown panel */}
-              <div className={ddPanelClass} role="menu">
-                <div className="p-3">
-                  
-
-                  <NavLink
-                    to="/industries/healthcare"
-                    className="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                    onClick={closeAll}
-                    role="menuitem"
-                  >
-                    Healthcare
-                  </NavLink>
-
-                  <NavLink
-                    to="/industries/it"
-                    className="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                    onClick={closeAll}
-                    role="menuitem"
-                  >
-                    IT
-                  </NavLink>
-
-                  <NavLink
-                    to="/industries/manufacturing"
-                    className="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                    onClick={closeAll}
-                    role="menuitem"
-                  >
-                    Manufacturing
-                  </NavLink>
+              {solutionsOpen && (
+                <div className={ddPanelClass}>
+                  <div className="p-3">
+                    {["healthcare", "it", "manufacturing"].map((i) => (
+                      <NavLink
+                        key={i}
+                        to={`/industries/${i}`}
+                        onClick={closeAll}
+                        className="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      >
+                        {i.charAt(0).toUpperCase() + i.slice(1)}
+                      </NavLink>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
-            <NavLink to="/contact" className={linkClass}>
-              Contact
-            </NavLink>
+            <NavLink to="/contact" className={linkClass}>Contact</NavLink>
           </nav>
 
-          {/* RIGHT CTA + MOBILE TOGGLE */}
+          {/* CTA + MOBILE */}
           <div className="flex items-center gap-3">
             <NavLink
               to="/contact"
-              className={[
-                "rounded-xl px-4 py-2 text-sm font-bold transition",
-                scrolled
-? "bg-brand-violet text-white hover:opacity-90"
-                  : "bg-white/10 text-white border border-white/20 hover:bg-white/15",
-              ].join(" ")}
+              className="rounded-xl bg-[#5e35b1] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
               onClick={closeAll}
             >
               Book a Call
             </NavLink>
 
-            {/* Mobile hamburger */}
             <button
-              type="button"
-              className={[
-                "md:hidden rounded-xl p-2 transition",
-                scrolled ? "hover:bg-slate-100" : "hover:bg-white/10",
-              ].join(" ")}
+              className="md:hidden rounded-xl p-2 hover:bg-slate-100"
               onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle menu"
-              aria-expanded={mobileOpen}
             >
-              <svg
-                className={scrolled ? "text-slate-900" : "text-white"}
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <path
-                  d="M4 7H20M4 12H20M4 17H20"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" strokeWidth="2" />
               </svg>
             </button>
           </div>
         </Container>
 
         {/* MOBILE MENU */}
-        <div
-          className={[
-            "md:hidden overflow-hidden transition-all duration-300",
-            mobileOpen ? "max-h-[520px] opacity-100" : "max-h-0 opacity-0",
-            scrolled ? "bg-white/95 backdrop-blur border-t border-slate-200/70" : "bg-white/95 backdrop-blur",
-          ].join(" ")}
-        >
-          <Container className="py-3">
-            <div className="flex flex-col gap-2">
-              <NavLink
-                to="/"
-                className={({ isActive }) =>
-                  `px-3 py-2 rounded-xl ${
-                    isActive ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50"
-                  }`
-                }
-                onClick={closeAll}
-              >
-                Home
-              </NavLink>
+        {mobileOpen && (
+          <div className="border-t border-slate-200 bg-white">
+            <Container className="py-3">
+              <NavLink to="/" onClick={closeAll} className="block px-3 py-2">Home</NavLink>
+              <NavLink to="/about" onClick={closeAll} className="block px-3 py-2">About Us</NavLink>
 
-              <NavLink
-                to="/about"
-                className={({ isActive }) =>
-                  `px-3 py-2 rounded-xl ${
-                    isActive ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50"
-                  }`
-                }
-                onClick={closeAll}
-              >
-                About Us
-              </NavLink>
-
-              {/* Mobile Solutions accordion */}
               <button
-                type="button"
-                className="px-3 py-2 rounded-xl text-left text-slate-800 hover:bg-slate-50 flex items-center justify-between"
                 onClick={() => setMobileSolutionsOpen((v) => !v)}
+                className="flex w-full items-center justify-between px-3 py-2"
               >
-                <span className="text-sm font-medium">Solutions</span>
-                <svg
-                  className={[
-                    "h-4 w-4 transition-transform text-slate-500",
-                    mobileSolutionsOpen ? "rotate-180" : "",
-                  ].join(" ")}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                Solutions
               </button>
 
-              <div className={mobileSolutionsOpen ? "block" : "hidden"}>
-                <div className="ml-3 px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                  Industry Verticals
+              {mobileSolutionsOpen && (
+                <div className="ml-3">
+                  {["healthcare", "it", "manufacturing"].map((i) => (
+                    <NavLink
+                      key={i}
+                      to={`/industries/${i}`}
+                      onClick={closeAll}
+                      className="block px-3 py-2"
+                    >
+                      {i}
+                    </NavLink>
+                  ))}
                 </div>
+              )}
 
-                <NavLink
-                  to="/industries/healthcare"
-                  className={({ isActive }) =>
-                    `ml-3 px-3 py-2 rounded-xl block ${
-                      isActive ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50"
-                    }`
-                  }
-                  onClick={closeAll}
-                >
-                  Healthcare
-                </NavLink>
-
-                <NavLink
-                  to="/industries/it"
-                  className={({ isActive }) =>
-                    `ml-3 px-3 py-2 rounded-xl block ${
-                      isActive ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50"
-                    }`
-                  }
-                  onClick={closeAll}
-                >
-                  IT
-                </NavLink>
-
-                <NavLink
-                  to="/industries/manufacturing"
-                  className={({ isActive }) =>
-                    `ml-3 px-3 py-2 rounded-xl block ${
-                      isActive ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50"
-                    }`
-                  }
-                  onClick={closeAll}
-                >
-                  Manufacturing
-                </NavLink>
-              </div>
-
-              <NavLink
-                to="/contact"
-                className={({ isActive }) =>
-                  `px-3 py-2 rounded-xl ${
-                    isActive ? "bg-slate-100 text-slate-900" : "text-slate-700 hover:bg-slate-50"
-                  }`
-                }
-                onClick={closeAll}
-              >
+              <NavLink to="/contact" onClick={closeAll} className="block px-3 py-2">
                 Contact
               </NavLink>
-            </div>
-          </Container>
-        </div>
+            </Container>
+          </div>
+        )}
       </div>
     </header>
   );

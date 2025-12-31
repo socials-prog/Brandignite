@@ -22,6 +22,16 @@ export default function SectionWhoWeWorkWith() {
     []
   );
 
+  // ✅ Stronger dome + slightly lower stage positions (desktop/tablet fan)
+  const layout = useMemo(() => {
+    return [
+      { x: -270, y: 110, tilt: "-18deg", z: 1 }, // 01 (left, lower)
+      { x: -90, y: 22, tilt: "-6deg", z: 3 },   // 02 (near-center, higher)
+      { x: 90, y: 22, tilt: "6deg", z: 3 },     // 03 (near-center, higher)
+      { x: 270, y: 110, tilt: "18deg", z: 1 },  // 04 (right, lower)
+    ];
+  }, []);
+
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -43,12 +53,10 @@ export default function SectionWhoWeWorkWith() {
       const cardsY = 22 - p * 22;
       const cardsO = clamp((p - 0.12) / 0.88, 0, 1);
 
-      // one-by-one reveal progress
       const start = 0.18;
       const end = 0.8;
       const q = clamp((p - start) / (end - start), 0, 1);
 
-      // right accent motion (slight rise + scale)
       const heroY = 26 - p * 26;
       const heroO = clamp((p - 0.08) / 0.35, 0, 1);
       const heroS = 0.96 + p * 0.05;
@@ -76,7 +84,7 @@ export default function SectionWhoWeWorkWith() {
       if (rotTimerRef.current) return;
       rotTimerRef.current = setInterval(() => {
         setRot((r) => (r + 1) % items.length);
-      }, 1100); // speed of “one by one” highlight
+      }, 1100);
     };
 
     const stopRotator = () => {
@@ -101,7 +109,6 @@ export default function SectionWhoWeWorkWith() {
 
     io.observe(el);
 
-    // defaults
     el.style.setProperty("--titleY", "24px");
     el.style.setProperty("--titleO", "0");
     el.style.setProperty("--cardsY", "26px");
@@ -153,10 +160,11 @@ export default function SectionWhoWeWorkWith() {
               </span>
             </h2>
 
-            {/* ✅ looping unwrap/enter/vanish text */}
             <div className="mt-5 max-w-2xl text-sm leading-7 text-white/65">
               <span className="cycleReveal">
-                <span>We partner with teams that prefer long-term credibility over short-term hype.</span>
+                <span>
+                  We partner with teams that prefer long-term credibility over short-term hype.
+                </span>
               </span>
             </div>
           </div>
@@ -193,18 +201,28 @@ export default function SectionWhoWeWorkWith() {
             willChange: "transform, opacity",
           }}
         >
-          <div className="relative flex flex-wrap items-end justify-center gap-4 sm:gap-6">
+          {/* ✅ Dome from md and up (so you actually see it) */}
+          <div className="fanStage hidden md:block">
             {items.map(({ text, Icon, num }, i) => {
               const isActive = rot === i;
+              const pos = layout[i] || { x: 0, y: 0, tilt: "0deg", z: 1 };
+              const reveal = `clamp((var(--q) - ${i * 0.22}) / 0.22, 0, 1)`;
+
               return (
                 <div
                   key={text}
-                  className="fanCardWrap"
+                  className="fanCardAbs"
                   style={{
-                    opacity: `calc(clamp((var(--q) - ${i * 0.22}) / 0.22, 0, 1))`,
-                    transform: `translateY(calc(26px - 26px * clamp((var(--q) - ${
-                      i * 0.22
-                    }) / 0.22, 0, 1)))`,
+                    ["--x"]: `${pos.x}px`,
+                    ["--y"]: `${pos.y}px`,
+                    ["--z"]: pos.z,
+                    ["--tilt"]: pos.tilt,
+
+                    opacity: `calc(${reveal})`,
+                    // ✅ This is the “dome” positioning
+                    transform: `translate(-50%, -50%)
+                      translateX(var(--x))
+                      translateY(calc(var(--y) + (30px - 30px * ${reveal})))`,
                     transition: "opacity 360ms ease, transform 520ms cubic-bezier(.2,.8,.2,1)",
                     willChange: "opacity, transform",
                   }}
@@ -212,9 +230,56 @@ export default function SectionWhoWeWorkWith() {
                   <div
                     className={`fanCard ${isActive ? "isActive" : ""}`}
                     style={{
-                      ["--g1"]: i === 0 ? "#7c737aff" : i === 1 ? "#591a83ff" : i === 2 ? "#652355ff" : "#7c737aff",
-                      ["--g2"]: i === 0 ? "#33164dff" : i === 1 ? "#3c0e32ff" : i === 2 ? "#391553ff" : "#652355ff",
-                      ["--tilt"]: i === 0 ? "-18deg" : i === 1 ? "-6deg" : i === 2 ? "6deg" : "18deg",
+                      ["--g1"]:
+                        i === 0 ? "#7c737aff" : i === 1 ? "#591a83ff" : i === 2 ? "#652355ff" : "#7c737aff",
+                      ["--g2"]:
+                        i === 0 ? "#33164dff" : i === 1 ? "#3c0e32ff" : i === 2 ? "#391553ff" : "#652355ff",
+                    }}
+                  >
+                    <div className="fanNum">{num}</div>
+
+                    <div className="mt-6 flex items-start gap-3">
+                      <span className="fanIcon">
+                        <Icon className="h-5 w-5 text-white/90" />
+                      </span>
+                      <div className="fanTitle">{text}</div>
+                    </div>
+
+                    <div className="fanSub">
+                      Long-term credibility
+                      <br />
+                      over short-term hype.
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* ✅ Mobile: clean grid */}
+          <div className="grid gap-4 sm:grid-cols-2 md:hidden">
+            {items.map(({ text, Icon, num }, i) => {
+              const isActive = rot === i;
+              const reveal = `clamp((var(--q) - ${i * 0.22}) / 0.22, 0, 1)`;
+
+              return (
+                <div
+                  key={text}
+                  style={{
+                    opacity: `calc(${reveal})`,
+                    transform: `translateY(calc(26px - 26px * ${reveal}))`,
+                    transition: "opacity 360ms ease, transform 520ms cubic-bezier(.2,.8,.2,1)",
+                    willChange: "opacity, transform",
+                  }}
+                >
+                  <div
+                    className={`fanCard ${isActive ? "isActive" : ""}`}
+                    style={{
+                      ["--g1"]:
+                        i === 0 ? "#7c737aff" : i === 1 ? "#591a83ff" : i === 2 ? "#652355ff" : "#7c737aff",
+                      ["--g2"]:
+                        i === 0 ? "#33164dff" : i === 1 ? "#3c0e32ff" : i === 2 ? "#391553ff" : "#652355ff",
+                      ["--tilt"]: "0deg",
                     }}
                   >
                     <div className="fanNum">{num}</div>
@@ -256,7 +321,6 @@ export default function SectionWhoWeWorkWith() {
           --heroS: 0.96;
         }
 
-        /* ===== looping unwrap/enter/vanish text ===== */
         .cycleReveal{
           display: inline-block;
           overflow: hidden;
@@ -269,29 +333,12 @@ export default function SectionWhoWeWorkWith() {
           will-change: transform, opacity, clip-path;
         }
         @keyframes revealVanish{
-          0%{
-            opacity: 0;
-            transform: translateX(-26px);
-            clip-path: inset(0 100% 0 0);
-          }
-          20%{
-            opacity: 1;
-            transform: translateX(0);
-            clip-path: inset(0 0 0 0);
-          }
-          70%{
-            opacity: 1;
-            transform: translateX(0);
-            clip-path: inset(0 0 0 0);
-          }
-          100%{
-            opacity: 0;
-            transform: translateX(26px);
-            clip-path: inset(0 0 0 100%);
-          }
+          0%{ opacity: 0; transform: translateX(-26px); clip-path: inset(0 100% 0 0); }
+          20%{ opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+          70%{ opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+          100%{ opacity: 0; transform: translateX(26px); clip-path: inset(0 0 0 100%); }
         }
 
-        /* ✅ slow premium rotation + micro float */
         .heroSpin{
           animation: heroSpin 14s linear infinite, heroFloat 4.8s ease-in-out infinite;
           transform-origin: 50% 55%;
@@ -304,14 +351,30 @@ export default function SectionWhoWeWorkWith() {
           .cycleReveal > span{ animation: none; clip-path: none; opacity: 1; transform: none; }
         }
 
-        /* ===== Fan Cards sizing ===== */
-        .fanCardWrap{ width: min(220px, 44vw); height: 320px; }
-        @media (min-width: 640px){ .fanCardWrap{ width: 230px; height: 340px; } }
-        @media (min-width: 1024px){ .fanCardWrap{ width: 240px; height: 360px; } }
+        /* =========================
+           Fan Stage (Dome)
+           ========================= */
+        .fanStage{
+          position: relative;
+          height: 470px;
+          margin: 0 auto;
+          max-width: 1000px;
 
-        /* ===== Fan Cards base ===== */
+          /* ✅ bring it lil down */
+          transform: translateY(60px);
+        }
+
+        .fanCardAbs{
+          position: absolute;
+          left: 50%;
+          top: 55%;  /* ✅ lower the dome center */
+          z-index: var(--z);
+        }
+
         .fanCard{
-          height: 100%;
+          width: 240px;
+          height: 360px;
+
           border-radius: 28px;
           padding: 18px 18px 16px 18px;
           position: relative;
@@ -343,7 +406,6 @@ export default function SectionWhoWeWorkWith() {
           pointer-events:none;
         }
 
-        /* ✅ Active highlight + zoom one-by-one */
         .fanCard.isActive{
           transform:
             rotate(calc(var(--tilt) * 0.15))
@@ -397,6 +459,16 @@ export default function SectionWhoWeWorkWith() {
           font-size: 13px;
           line-height: 1.6;
           color: rgba(255,255,255,0.82);
+        }
+
+        @media (max-width: 1024px){
+          .fanStage{ height: 440px; max-width: 920px; }
+          .fanCard{ width: 230px; height: 340px; }
+        }
+
+        @media (max-width: 820px){
+          .fanStage{ height: 420px; transform: translateY(46px); }
+          .fanCard{ width: 220px; height: 330px; }
         }
       `}</style>
     </section>

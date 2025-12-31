@@ -1,739 +1,755 @@
-// src/pages/About.jsx
-import React, { useMemo, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import {
-  Sparkles,
-  Wand2,
-  Megaphone,
-  PenTool,
-  Layers,
-  BarChart3,
-  MousePointerClick,
-  ArrowUpRight,
-  CheckCircle2,
-  Palette,
-  Target,
-  Zap,
-  ChevronDown,
-} from "lucide-react";
+// BrandIgniteAbout.jsx
+// ✅ Full updated file
+// ✅ FIXES (this update):
+//    1) BrandIgnite -> Brand-Ignite (hyphen) everywhere in this file
+//    2) "Brand-Ignite is the branding and marketing arm..." is now ONE line
+//    3) Rewrote the "defining moments" line
 
-const PURPLE = {
-  ink: "#2A0E45",
-  deep: "#471C6F",
-  mid: "#6B2AA6",
-  soft: "rgba(71, 28, 111, 0.25)", // requested
-  haze: "rgba(71, 28, 111, 0.08)",
-  haze2: "rgba(71, 28, 111, 0.12)",
+import Footer from "../components/Footer";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+
+/* ---------------- Animations ---------------- */
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
 };
 
-const cn = (...c) => c.filter(Boolean).join(" ");
+const fadeIn = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.9, ease: "easeOut" } },
+};
 
-function SectionTitle({ eyebrow, title, desc }) {
-  return (
-    <div className="mx-auto max-w-3xl text-center">
-      {eyebrow && (
-        <div
-          className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold"
-          style={{
-            borderColor: PURPLE.haze2,
-            background: "rgba(255,255,255,0.7)",
-            color: PURPLE.deep,
-          }}
-        >
-          <Sparkles size={14} style={{ color: PURPLE.mid }} />
-          {eyebrow}
-        </div>
-      )}
-      <h2
-        className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl"
-        style={{ color: PURPLE.ink }}
-      >
-        {title}
-      </h2>
-      {desc && (
-        <p className="mt-4 text-pretty text-base sm:text-lg" style={{ color: "rgba(42,14,69,0.72)" }}>
-          {desc}
-        </p>
-      )}
+const slideL = {
+  hidden: { opacity: 0, x: -28 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.75, ease: "easeOut" } },
+};
+
+const slideR = {
+  hidden: { opacity: 0, x: 28 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.75, ease: "easeOut" } },
+};
+
+const revealLine = {
+  hidden: { scaleX: 0, opacity: 0, originX: 0 },
+  show: { scaleX: 1, opacity: 1, transition: { duration: 0.8, ease: "easeOut" } },
+};
+
+/* Folding / Unfolding line-by-line */
+const foldContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+};
+
+const foldLine = {
+  hidden: { opacity: 0, rotateX: 85, y: 10 },
+  show: {
+    opacity: 1,
+    rotateX: 0,
+    y: 0,
+    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+/* ---------------- Shared UI ---------------- */
+const FloatingCard = ({ className = "", img, alt, label, sub }) => (
+  <div className={`rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden ${className}`}>
+    <div className="relative">
+      <img src={img} alt={alt} className="h-40 w-full object-cover" loading="lazy" />
+      <div className="absolute inset-0 bg-gradient-to-t from-white/70 to-transparent" />
     </div>
-  );
-}
+    <div className="p-5">
+      <p className="text-sm font-semibold text-slate-900">{label}</p>
+      <p className="mt-1 text-sm text-slate-600">{sub}</p>
+    </div>
+  </div>
+);
 
-function GlowBlob({ className }) {
-  return (
-    <div
-      className={cn("pointer-events-none absolute -z-10 rounded-full blur-3xl", className)}
-      style={{
-        background:
-          "radial-gradient(circle at 30% 30%, rgba(107, 42, 166, 0.20), rgba(71, 28, 111, 0.08), transparent 65%)",
-      }}
-    />
-  );
-}
+/* ---------------- TOP HERO ---------------- */
+function AboutTopHero() {
+  const heroImg = new URL("../assets/img/hoe6.jpg", import.meta.url).href;
 
-function MagneticButton({ children, className, onClick }) {
-  const ref = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 300, damping: 20 });
-  const sy = useSpring(y, { stiffness: 300, damping: 20 });
+  const linesTop = ["ABOUT BRAND-IGNITE"];
+  const linesMain = ["WHERE BRANDS", "FIND THEIR EDGE"];
 
-  function onMove(e) {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    x.set(dx * 0.15);
-    y.set(dy * 0.15);
-  }
-
-  function onLeave() {
-    x.set(0);
-    y.set(0);
-  }
+  // ✅ requested edits here
+  const linesSub = [
+    "Brand-Ignite is the branding and marketing arm of The Business House, built to help businesses shape identity, sharpen perception, and accelerate growth.",
+    "Built to help businesses shape identity, sharpen perception, and accelerate growth.",
+    "We partner with brands at defining moments — when direction matters more than noise.",
+  ];
 
   return (
-    <motion.button
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      onClick={onClick}
-      style={{ x: sx, y: sy }}
-      className={cn(
-        "group inline-flex items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-sm font-semibold shadow-sm transition",
-        className
-      )}
-    >
-      {children}
-      <ArrowUpRight
-        size={16}
-        className="opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-      />
-    </motion.button>
-  );
-}
-
-function SpotlightCard({ title, desc, icon: Icon, bullets }) {
-  const ref = useRef(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-
-  const onMove = (e) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    mx.set(e.clientX - r.left);
-    my.set(e.clientY - r.top);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      onMouseMove={onMove}
-      whileHover={{ y: -6 }}
-      transition={{ type: "spring", stiffness: 250, damping: 18 }}
-      className="relative overflow-hidden rounded-3xl border bg-white/80 p-6 shadow-[0_10px_40px_rgba(71,28,111,0.10)] backdrop-blur"
-      style={{ borderColor: PURPLE.haze2 }}
-    >
-      {/* spotlight */}
-      <motion.div
-        className="pointer-events-none absolute -inset-24 opacity-0 transition-opacity duration-200 hover:opacity-100"
-        style={{
-          background: `radial-gradient(220px circle at ${mx.get()}px ${my.get()}px, rgba(107,42,166,0.20), transparent 60%)`,
-        }}
-      />
-      <div className="relative">
-        <div
-          className="mb-4 inline-flex items-center gap-2 rounded-2xl border px-3 py-2"
-          style={{ borderColor: PURPLE.haze2, background: "rgba(255,255,255,0.6)" }}
-        >
-          <Icon size={18} style={{ color: PURPLE.mid }} />
-          <span className="text-xs font-semibold" style={{ color: PURPLE.deep }}>
-            {title}
-          </span>
-        </div>
-
-        <p className="text-sm" style={{ color: "rgba(42,14,69,0.74)" }}>
-          {desc}
-        </p>
-
-        {bullets?.length ? (
-          <ul className="mt-5 space-y-2">
-            {bullets.map((b) => (
-              <li key={b} className="flex items-start gap-2 text-sm" style={{ color: "rgba(42,14,69,0.78)" }}>
-                <CheckCircle2 size={16} style={{ color: PURPLE.mid, marginTop: 2 }} />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    </motion.div>
-  );
-}
-
-function BeforeAfter({ leftImage, rightImage }) {
-  const [v, setV] = useState(52);
-
-  return (
-    <div className="rounded-3xl border bg-white/70 p-4 shadow-[0_10px_40px_rgba(71,28,111,0.10)] backdrop-blur"
-      style={{ borderColor: PURPLE.haze2 }}
-    >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <MousePointerClick size={16} style={{ color: PURPLE.mid }} />
-          <span className="text-sm font-semibold" style={{ color: PURPLE.ink }}>
-            Drag to feel the difference
-          </span>
-        </div>
-        <span className="text-xs font-semibold" style={{ color: "rgba(42,14,69,0.65)" }}>
-          {v}% reveal
-        </span>
-      </div>
-
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+    <header className="relative min-h-[78vh] md:min-h-[88vh] bg-black text-white overflow-hidden">
+      <div className="absolute inset-0">
         <img
-          src={rightImage}
-          alt="After"
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="lazy"
-          referrerPolicy="no-referrer"
+          src={heroImg}
+          alt="Brand-Ignite About Hero"
+          className="h-full w-full object-cover object-center opacity-[0.85]"
+          loading="eager"
         />
-        <div
-          className="absolute inset-0 overflow-hidden"
-          style={{ width: `${v}%` }}
-        >
-          <img
-            src={leftImage}
-            alt="Before"
-            className="h-full w-full object-cover"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/85" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_40%,rgba(255,255,255,0.10),transparent_55%)]" />
+      </div>
 
-        {/* divider */}
-        <div
-          className="absolute top-0 h-full w-[2px]"
-          style={{
-            left: `${v}%`,
-            background: `linear-gradient(to bottom, transparent, ${PURPLE.soft}, transparent)`,
-          }}
-        />
-        <div
-          className="absolute top-1/2 -translate-y-1/2"
-          style={{ left: `${v}%` }}
-        >
-          <div
-            className="ml-[-18px] grid h-9 w-9 place-items-center rounded-full border bg-white shadow-sm"
-            style={{ borderColor: PURPLE.haze2 }}
-          >
-            <ChevronDown className="-rotate-90" size={18} style={{ color: PURPLE.mid }} />
+      <div className="relative mx-auto max-w-6xl px-5 md:px-8 pt-20 md:pt-24">
+        <div className="grid md:grid-cols-12 gap-10 items-end">
+          <div className="md:col-span-8">
+            <motion.div variants={foldContainer} initial="hidden" animate="show" className="mb-4" style={{ perspective: 900 }}>
+              {linesTop.map((t) => (
+                <motion.div key={t} variants={foldLine} className="overflow-hidden">
+                  <div className="inline-flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-white/80" />
+                    <p className="text-xs font-semibold tracking-[0.35em] text-white/70 uppercase">{t}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            <motion.div variants={foldContainer} initial="hidden" animate="show" style={{ perspective: 1100 }}>
+              {linesMain.map((t) => (
+                <motion.div key={t} variants={foldLine} className="overflow-hidden">
+                  <h1 className="text-[46px] sm:text-[64px] md:text-[86px] lg:text-[104px] font-semibold leading-[0.9] tracking-tight">
+                    {t}
+                  </h1>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            <motion.div variants={fadeIn} initial="hidden" animate="show" className="mt-8 flex items-center gap-4">
+              <div className="relative h-12 w-12 rounded-full border border-white/20">
+                <div className="absolute inset-2 rounded-full border border-white/10" />
+                <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70" />
+              </div>
+              <div className="h-[1px] w-32 bg-white/20" />
+              <p className="text-xs tracking-[0.32em] text-white/55 uppercase">Branding • Marketing • Growth</p>
+            </motion.div>
+          </div>
+
+          <div className="md:col-span-4 md:pb-2">
+            <motion.div variants={foldContainer} initial="hidden" animate="show" style={{ perspective: 900 }} className="max-w-md">
+              {linesSub.map((t, idx) => (
+                <motion.p key={`${t}-${idx}`} variants={foldLine} className="text-sm leading-7 text-white/75">
+                  {t}
+                </motion.p>
+              ))}
+            </motion.div>
           </div>
         </div>
+        <div className="h-14 md:h-20" />
       </div>
-
-      <input
-        type="range"
-        min="5"
-        max="95"
-        value={v}
-        onChange={(e) => setV(Number(e.target.value))}
-        className="mt-4 w-full accent-[rgb(107,42,166)]"
-      />
-
-      <div className="mt-2 flex justify-between text-xs font-semibold" style={{ color: "rgba(42,14,69,0.60)" }}>
-        <span>Clarity</span>
-        <span>Conversion</span>
-      </div>
-    </div>
+    </header>
   );
 }
 
-function FAQ({ items }) {
-  const [open, setOpen] = useState(0);
+/* ---------------- Cinematic Title (fly.png) ---------------- */
+function CinematicTitle({ lines = ["Brands Are", "Business Assets"] }) {
+  const bg = new URL("../assets/img/fly.png", import.meta.url).href;
+
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="space-y-3">
-        {items.map((it, idx) => {
-          const isOpen = open === idx;
-          return (
-            <div
-              key={it.q}
-              className="overflow-hidden rounded-3xl border bg-white/75 shadow-[0_10px_30px_rgba(71,28,111,0.08)] backdrop-blur"
-              style={{ borderColor: PURPLE.haze2 }}
-            >
-              <button
-                onClick={() => setOpen(isOpen ? -1 : idx)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
-              >
-                <span className="text-sm font-semibold" style={{ color: PURPLE.ink }}>
-                  {it.q}
-                </span>
-                <motion.span
-                  animate={{ rotate: isOpen ? 180 : 0 }}
-                  className="grid h-9 w-9 place-items-center rounded-2xl border bg-white"
-                  style={{ borderColor: PURPLE.haze2 }}
-                >
-                  <ChevronDown size={18} style={{ color: PURPLE.mid }} />
-                </motion.span>
-              </button>
-
-              <motion.div
-                initial={false}
-                animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                transition={{ duration: 0.25 }}
-                className="px-5"
-              >
-                <div className="pb-5 text-sm" style={{ color: "rgba(42,14,69,0.74)" }}>
-                  {it.a}
-                </div>
-              </motion.div>
-            </div>
-          );
-        })}
+    <div className="relative overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
+      <div className="absolute inset-0">
+        <img src={bg} alt="Title background" className="h-full w-full object-cover object-center" />
+        <div className="absolute inset-0 bg-black/35" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/15 to-black/85" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(255,255,255,0.10),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_60%,transparent_10%,rgba(0,0,0,0.55)_55%,rgba(0,0,0,0.78)_100%)]" />
       </div>
+
+      <div className="relative px-7 py-10 md:px-10 md:py-12">
+        <motion.div
+          variants={foldContainer}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.6 }}
+          style={{ perspective: 900 }}
+          className="inline-flex items-center gap-2"
+        >
+          <motion.div variants={foldLine} className="overflow-hidden">
+            <span className="h-2 w-2 rounded-full bg-white/80 inline-block" />
+          </motion.div>
+          <motion.p variants={foldLine} className="text-xs font-semibold tracking-[0.35em] text-white/70 uppercase">
+            Point of View
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          variants={foldContainer}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.55 }}
+          style={{ perspective: 1100 }}
+          className="mt-4"
+        >
+          {lines.map((t) => (
+            <motion.div key={t} variants={foldLine} className="overflow-hidden">
+              <h2 className="text-white text-3xl md:text-4xl lg:text-5xl font-semibold leading-[0.92] tracking-tight">
+                {t}
+              </h2>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        <motion.div
+          variants={revealLine}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.7 }}
+          className="mt-6 h-[2px] w-44 bg-white/70"
+        />
+      </div>
+
+      <div className="relative h-2" />
     </div>
   );
 }
 
-export default function About() {
-  const images = useMemo(
-    () => ({
-      hero:
-        "https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=1800&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      mosaic1:
-        "https://images.unsplash.com/photo-1526481280695-3c687fd5432c?auto=format&fit=crop&w=1200&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      mosaic2:
-        "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      mosaic3:
-        "https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=1200&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      before:
-        "https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=1600&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      after:
-        "https://images.unsplash.com/photo-1557264337-e8a93017fe92?auto=format&fit=crop&w=1600&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    }),
+/* ---------------- Creative Lens (image ref) ---------------- */
+function CreativeLensHeroSection() {
+  const bg = new URL("../assets/img/Screenshot_2025-12-24_135559-removebg-preview.png", import.meta.url).href;
+  const titleLines = ["Insight-Led.", "Not Trend-Led."];
+
+  return (
+    <section className="relative py-14 md:py-18">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-black shadow-[0_35px_120px_rgba(0,0,0,0.55)]">
+          <div className="absolute inset-0">
+            <div
+              className="absolute right-[-10%] top-[-8%] h-[120%] w-[70%] opacity-[0.92]"
+              style={{
+                backgroundImage: `url(${bg})`,
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "right center",
+                backgroundSize: "contain",
+                filter: "contrast(1.05) saturate(1.08)",
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/75" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(79, 18, 91, 0.18),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(34, 30, 42, 0.18),transparent_60%)]" />
+          </div>
+
+          <div className="relative p-7 md:p-10">
+            <div className="grid items-center gap-10 md:grid-cols-12">
+              <div className="md:col-span-7">
+                <motion.div variants={foldContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }} style={{ perspective: 900 }} className="inline-flex items-center gap-2">
+                  <motion.span variants={foldLine} className="h-2 w-2 rounded-full bg-white/80" />
+                  <motion.p variants={foldLine} className="text-xs font-semibold tracking-[0.35em] text-white/65 uppercase">
+                    Creative Lens
+                  </motion.p>
+                </motion.div>
+
+                <motion.div variants={foldContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }} style={{ perspective: 1100 }} className="mt-4">
+                  {titleLines.map((t) => (
+                    <motion.div key={t} variants={foldLine} className="overflow-hidden">
+                      <h2 className="text-white text-[34px] sm:text-[44px] md:text-[52px] font-semibold leading-[0.92] tracking-tight">{t}</h2>
+                    </motion.div>
+                  ))}
+                </motion.div>
+
+                <motion.p variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="mt-5 max-w-xl text-[15px] leading-7 text-white/70">
+                  We don’t chase what’s loud. We build what lasts. Our thinking is grounded in market understanding,
+                  audience behavior, and business reality — translated into creative that feels both distinctive and disciplined.
+                </motion.p>
+              </div>
+
+              <div className="md:col-span-5">
+                <div className="relative h-[360px] md:h-[420px]">
+                  <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} className="absolute right-0 top-8 w-[78%] rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur">
+                    <p className="text-xs font-semibold text-white/80">Audience Behavior</p>
+                    <p className="mt-1 text-xs text-white/60">Built on patterns, not preferences.</p>
+                  </motion.div>
+
+                  <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} className="absolute left-2 top-[44%] w-[72%] rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur">
+                    <p className="text-xs font-semibold text-white/80">Market Understanding</p>
+                    <p className="mt-1 text-xs text-white/60">Reality-checked positioning.</p>
+                  </motion.div>
+
+                  <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} className="absolute right-6 bottom-6 w-[64%] rounded-2xl border border-white/15 bg-white/5 px-4 py-3 backdrop-blur">
+                    <p className="text-xs font-semibold text-white/80">Distinctive Craft</p>
+                    <p className="mt-1 text-xs text-white/60">Discipline in every detail.</p>
+                  </motion.div>
+
+                  <div className="absolute -right-24 top-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
+                  <div className="absolute right-10 bottom-10 h-60 w-60 rounded-full bg-violet-500/10 blur-3xl" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative h-[1px] w-full bg-white/10" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Ecosystem Video Section ---------------- */
+function EcosystemVideoSection() {
+  const videoSrc = new URL("../assets/video/0_City_Buildings_3840x2160.mov", import.meta.url).href;
+  const titleLines = ["BUILT INSIDE", "THE BUSINESS HOUSE"];
+
+  return (
+    <section className="relative py-14 md:py-18">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-black shadow-[0_35px_120px_rgba(0,0,0,0.55)]">
+          <div className="absolute inset-0">
+            <video className="h-full w-full object-cover object-center opacity-[0.72]" src={videoSrc} autoPlay loop muted playsInline preload="metadata" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/15" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_35%,rgba(255,255,255,0.10),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_35%,rgba(52, 11, 102, 0.16),transparent_60%)]" />
+          </div>
+
+          <div className="relative p-7 md:p-10">
+            <div className="grid items-end gap-10 md:grid-cols-12">
+              <div className="md:col-span-7">
+                <motion.div variants={foldContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} style={{ perspective: 1100 }}>
+                  <motion.div variants={foldLine} className="inline-flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-white/80" />
+                    <p className="text-xs font-semibold tracking-[0.35em] text-white/65 uppercase">Ecosystem</p>
+                  </motion.div>
+
+                  <div className="mt-4">
+                    {titleLines.map((t) => (
+                      <motion.div key={t} variants={foldLine} className="overflow-hidden">
+                        <h2 className="text-white font-semibold leading-[0.9] tracking-tight text-[40px] sm:text-[56px] md:text-[68px] lg:text-[78px]">{t}</h2>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  <motion.div variants={fadeIn} className="mt-2">
+                    <p className="text-[12px] tracking-[0.32em] text-white/55 uppercase">Strategy at the core • Transformation-ready • Built to scale</p>
+                  </motion.div>
+                </motion.div>
+              </div>
+
+              <div className="md:col-span-5">
+                <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} className="rounded-3xl border border-white/15 bg-white/5 backdrop-blur px-6 py-6 shadow-[0_18px_70px_rgba(0,0,0,0.45)]">
+                  <p className="text-sm font-semibold text-white/90">Strategy at the Core</p>
+
+                  <p className="mt-3 text-[14px] leading-7 text-white/70">
+                    As part of The Business House ecosystem, Brand-Ignite operates with a deep understanding of business strategy,
+                    transformation, and scale. This allows us to design brands that align with operations, leadership vision, and long-term growth —
+                    not just surface-level aesthetics.
+                  </p>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative h-[1px] w-full bg-white/10" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- FIXED: BrandsInMotionOrbit ---------------- */
+function BrandsInMotionOrbit() {
+  const earth = new URL("../assets/img/3d.png", import.meta.url).href;
+
+  const points = useMemo(
+    () => [
+      { title: "Scaling or repositioning", sub: "Brands entering a new phase of growth." },
+      { title: "Launching new verticals or markets", sub: "Expansion that needs clarity." },
+      { title: "Seeking clarity in crowded spaces", sub: "Differentiate with discipline." },
+      { title: "Ready to move from presence to performance", sub: "Turn visibility into outcomes." },
+    ],
     []
   );
 
-  const [focus, setFocus] = useState("Brand");
-  const focusOptions = [
-    {
-      key: "Brand",
-      icon: Palette,
-      title: "Brand systems that feel inevitable.",
-      body:
-        "We shape positioning, voice, and visual identity into a system you can scale—without losing the magic.",
-    },
-    {
-      key: "Marketing",
-      icon: Megaphone,
-      title: "Marketing that looks premium—and performs.",
-      body:
-        "Campaigns, social, website messaging, and conversion journeys—built to turn attention into action.",
-    },
-    {
-      key: "Growth",
-      icon: BarChart3,
-      title: "Growth that’s intentional, not noisy.",
-      body:
-        "We choose channels with purpose, measure what matters, and iterate fast—while keeping the brand sacred.",
-    },
-  ];
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setActive((p) => (p + 1) % points.length), 2400);
+    return () => clearInterval(t);
+  }, [points.length]);
 
-  const capabilities = [
-    {
-      title: "Positioning & Messaging",
-      desc: "Make your value instantly clear—without sounding like everyone else.",
-      icon: Target,
-      bullets: ["Category definition", "Core narrative & taglines", "Website + pitch messaging"],
-    },
-    {
-      title: "Visual Identity",
-      desc: "Design that feels expensive—because it’s disciplined.",
-      icon: PenTool,
-      bullets: ["Logo + system", "Type + color rules", "Templates & brand kit"],
-    },
-    {
-      title: "Content & Campaigns",
-      desc: "High-signal creative that carries across formats.",
-      icon: Wand2,
-      bullets: ["Launch assets", "Social content system", "Ads + landing page flow"],
-    },
-    {
-      title: "Creative Direction",
-      desc: "Moodboards, art direction, and a cohesive look across everything.",
-      icon: Layers,
-      bullets: ["Moodboard refresh", "Shoot direction", "Design QA & consistency"],
-    },
-  ];
+  const gradientBar = {
+    background:
+      "linear-gradient(90deg, rgba(83, 17, 114, 1) 0%, rgba(94,53,177,1) 45%, rgba(0,78,146,1) 100%)",
+  };
 
-  const faq = [
-    {
-      q: "Are you a branding studio or a marketing agency?",
-      a: "Both—by design. Brand Ignite builds the brand foundation and then carries it into marketing so the output stays consistent, premium, and effective.",
-    },
-    {
-      q: "How do you keep it minimal (and not ‘too much content’)?",
-      a: "We use big layouts + sharp messaging. Few words, high clarity, strong design. The page feels rich without being crowded.",
-    },
-    {
-      q: "What’s the usual engagement style?",
-      a: "Fast iterations, clear deliverables, and a tight feedback loop—so the brand system lands quickly and campaigns don’t drift.",
-    },
-  ];
+  /* ✅ Orbit box measure */
+  const orbitRef = useRef(null);
+  const [box, setBox] = useState({ w: 720, h: 720 });
+
+  useEffect(() => {
+    if (!orbitRef.current) return;
+    const el = orbitRef.current;
+
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setBox({ w: Math.max(1, r.width), h: Math.max(1, r.height) });
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+
+    return () => ro.disconnect();
+  }, []);
+
+  const EARTH_SHIFT_X = -34;
+  const EARTH_SHIFT_Y = -42;
+
+  const CARD_W = 260;
+  const CARD_H = 104;
+
+  const CARD_GAP = 34;
+  const CARDS_SHIFT_Y = -46;
+
+  const cx = box.w / 2;
+  const cy = box.h / 2;
+
+  const baseR = Math.min(box.w, box.h) * 0.48;
+
+  const startDeg = -78;
+  const endDeg = 78;
+
+  const positions = useMemo(() => {
+    const n = points.length;
+
+    const arcSpanRad = ((endDeg - startDeg) * Math.PI) / 180;
+    const approxStepRad = n > 1 ? arcSpanRad / (n - 1) : 0;
+
+    const minRequired = CARD_H + CARD_GAP;
+    const approxVerticalPerStep = baseR * Math.abs(Math.sin(approxStepRad));
+    const R = approxVerticalPerStep < minRequired ? baseR * 1.22 : baseR;
+
+    return points.map((_, i) => {
+      const t = n === 1 ? 0.5 : i / (n - 1);
+      const deg = startDeg + (endDeg - startDeg) * t;
+      const rad = (deg * Math.PI) / 180;
+
+      const x = cx + Math.cos(rad) * R;
+      const y = cy + Math.sin(rad) * R + CARDS_SHIFT_Y;
+
+      return { leftPx: x, topPx: y };
+    });
+  }, [points, cx, cy, baseR, CARD_H, CARD_GAP, startDeg, endDeg, CARDS_SHIFT_Y]);
+
+  const EARTH_W = "clamp(320px, 26vw, 360px)";
+  const EARTH_H = "clamp(320px, 26vw, 360px)";
+
+  const titleWords = ["BRANDS", "IN", "MOTION"];
+  const wordWrap = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } } };
+  const wordAnim = {
+    hidden: { opacity: 0, y: 14, filter: "blur(6px)" },
+    show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
+  };
 
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ background: "#FBFAFF", color: PURPLE.ink }}>
-      {/* ambient */}
-      <GlowBlob className="left-[-120px] top-[-120px] h-[420px] w-[420px]" />
-      <GlowBlob className="right-[-160px] top-[160px] h-[520px] w-[520px]" />
-      <GlowBlob className="left-[15%] bottom-[-220px] h-[560px] w-[560px]" />
-
-      {/* subtle grid (FIXED — no broken strings) */}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.10]">
-        <div
-          className="h-full w-full"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, ${PURPLE.soft} 1px, transparent 1px),
-              linear-gradient(to bottom, ${PURPLE.soft} 1px, transparent 1px)
-            `,
-            backgroundSize: "56px 56px",
-            maskImage: "radial-gradient(circle at 50% 20%, black 0%, transparent 62%)",
-          }}
-        />
+    <section className="relative w-full overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50 py-14 md:py-18">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-40 top-[-120px] h-[520px] w-[520px] rounded-full bg-violet-500/10 blur-[110px]" />
+        <div className="absolute right-[-180px] top-[8%] h-[620px] w-[620px] rounded-full bg-fuchsia-500/10 blur-[130px]" />
+        <div className="absolute left-[35%] bottom-[-220px] h-[640px] w-[640px] rounded-full bg-sky-500/10 blur-[140px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_30%,rgba(15,23,42,0.06),transparent_60%)]" />
       </div>
 
-      {/* HERO */}
-      <section className="relative mx-auto max-w-7xl px-6 pb-10 pt-14 md:pb-16 md:pt-20">
-        <div className="grid items-start gap-10 md:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <div
-              className="mb-5 inline-flex items-center gap-2 rounded-full border bg-white/70 px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur"
-              style={{ borderColor: PURPLE.haze2, color: PURPLE.deep }}
-            >
-              <Zap size={14} style={{ color: PURPLE.mid }} />
-              Premium branding + marketing studio
-            </div>
+      <div className="relative mx-auto max-w-6xl px-5 md:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="inline-flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-900/70" />
+              <p className="text-xs font-semibold tracking-widest text-slate-600 uppercase">Who Brand-Ignite Is For</p>
+            </motion.div>
 
-            <motion.h1
-              initial={{ y: 14, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl"
-              style={{ color: PURPLE.ink }}
-            >
-              We build brands that{" "}
-              <span
-                className="relative inline-block"
-                style={{
-                  background:
-                    "linear-gradient(90deg, rgba(107,42,166,1), rgba(71,28,111,1))",
-                  WebkitBackgroundClip: "text",
-                  color: "transparent",
-                }}
-              >
-                look expensive
-              </span>{" "}
-              — and market them with intention.
-            </motion.h1>
+            <motion.div variants={wordWrap} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.45 }} className="mt-5">
+              {titleWords.map((w) => (
+                <motion.div key={w} variants={wordAnim} className="overflow-hidden">
+                  <h2
+                    className="text-[56px] sm:text-[72px] md:text-[86px] font-extrabold leading-[0.92] tracking-tight"
+                    style={{
+                      ...gradientBar,
+                      WebkitBackgroundClip: "text",
+                      backgroundClip: "text",
+                      color: "transparent",
+                      textShadow: "0 18px 55px rgba(2,6,23,0.10)",
+                    }}
+                  >
+                    {w}
+                  </h2>
+                </motion.div>
+              ))}
+            </motion.div>
 
-            <motion.p
-              initial={{ y: 14, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.08, duration: 0.6, ease: "easeOut" }}
-              className="mt-5 max-w-xl text-pretty text-base sm:text-lg"
-              style={{ color: "rgba(42,14,69,0.72)" }}
-            >
-              Brand Ignite is where clarity meets craft: identity, messaging, and marketing systems
-              built to scale—without turning your brand into noise.
+            <motion.p variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="mt-5 max-w-md text-[15px] leading-7 text-slate-600">
+              We partner with organizations that are ready to move from presence to performance. If growth is your goal, brand becomes the lever.
             </motion.p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <MagneticButton
-                className="border-transparent text-white"
-                onClick={() => {
-                  const el = document.getElementById("work");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                style={{
-                  background: `linear-gradient(135deg, ${PURPLE.mid}, ${PURPLE.deep})`,
-                }}
-              >
-                Explore what we do
-              </MagneticButton>
+            <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="mt-6 flex flex-wrap gap-2">
+              {["Scaling", "Repositioning", "Expansion", "Performance"].map((t) => (
+                <span key={t} className="rounded-full border border-slate-200 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm">
+                  {t}
+                </span>
+              ))}
+            </motion.div>
+          </div>
 
-              <MagneticButton
-                className="border bg-white/80"
-                onClick={() => {
-                  const el = document.getElementById("faq");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                style={{ borderColor: PURPLE.haze2, color: PURPLE.deep }}
-              >
-                How we work
-              </MagneticButton>
-            </div>
+          <div className="lg:col-span-7">
+            <div className="flex justify-center">
+              <div ref={orbitRef} className="relative aspect-square w-full max-w-[720px]" style={{ overflow: "visible" }}>
+                <div className="absolute inset-0 rounded-full border border-slate-500/55" />
+                <div className="absolute inset-[8%] rounded-full border border-slate-500/48" />
+                <div className="absolute inset-[18%] rounded-full border border-slate-500/40" />
+                <div className="absolute inset-[28%] rounded-full border border-slate-500/32" />
 
-            {/* interactive focus selector */}
-            <div className="mt-10 rounded-3xl border bg-white/70 p-4 shadow-[0_10px_40px_rgba(71,28,111,0.10)] backdrop-blur"
-              style={{ borderColor: PURPLE.haze2 }}
-            >
-              <div className="flex flex-wrap gap-2">
-                {focusOptions.map((o) => {
-                  const ActiveIcon = o.icon;
-                  const active = focus === o.key;
-                  return (
-                    <button
-                      key={o.key}
-                      onClick={() => setFocus(o.key)}
-                      className={cn(
-                        "inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-semibold transition",
-                        active ? "shadow-sm" : "opacity-80 hover:opacity-100"
-                      )}
+                <div className="absolute inset-0 z-[50] flex items-center justify-center pointer-events-none">
+                  <motion.div
+                    style={{
+                      transform: `translate(${EARTH_SHIFT_X}px, ${EARTH_SHIFT_Y}px)`,
+                      transformStyle: "preserve-3d",
+                    }}
+                    animate={{ rotateY: 360, y: [0, -6, 0] }}
+                    transition={{
+                      rotateY: { duration: 18, repeat: Infinity, ease: "linear" },
+                      y: { duration: 5.6, repeat: Infinity, ease: "easeInOut" },
+                    }}
+                  >
+                    <div className="absolute inset-[-70px] rounded-full bg-[radial-gradient(circle,rgba(89, 17, 122, 0.14),transparent_60%)] blur-2xl" />
+                    <div className="absolute inset-[-90px] rounded-full bg-[radial-gradient(circle,rgba(94,53,177,0.12),transparent_62%)] blur-3xl" />
+
+                    <img
+                      src={earth}
+                      alt="3D"
+                      draggable={false}
+                      className="relative z-[60] select-none object-contain"
                       style={{
-                        borderColor: PURPLE.haze2,
-                        background: active ? "rgba(71,28,111,0.10)" : "rgba(255,255,255,0.65)",
-                        color: active ? PURPLE.ink : PURPLE.deep,
+                        width: "clamp(320px, 26vw, 360px)",
+                        height: "clamp(320px, 26vw, 360px)",
+                        filter: "drop-shadow(0 32px 90px rgba(2,6,23,0.22))",
+                      }}
+                    />
+                  </motion.div>
+                </div>
+
+                {points.map((p, i) => {
+                  const isActive = i === active;
+
+                  return (
+                    <motion.div
+                      key={p.title}
+                      className="absolute z-[6]"
+                      style={{
+                        left: `${positions[i]?.leftPx || 0}px`,
+                        top: `${positions[i]?.topPx || 0}px`,
+                        transform: "translate(-50%, -50%)",
+                        width: `${CARD_W}px`,
+                        pointerEvents: "none",
+                      }}
+                      initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                        filter: "blur(0px)",
+                        scale: isActive ? 1.06 : 1,
+                      }}
+                      transition={{
+                        opacity: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+                        y: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+                        scale: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
                       }}
                     >
-                      <ActiveIcon size={16} style={{ color: PURPLE.mid }} />
-                      {o.key}
-                    </button>
+                      <div
+                        className="rounded-2xl border bg-white/92 px-5 py-4 backdrop-blur"
+                        style={{
+                          borderColor: isActive ? "rgba(94,53,177,0.60)" : "rgba(148,163,184,0.45)",
+                          boxShadow: isActive
+                            ? "0 26px 80px rgba(2,6,23,0.16), 0 0 0 1px rgba(94,53,177,0.26) inset"
+                            : "0 18px 55px rgba(2,6,23,0.12), 0 0 0 1px rgba(148,163,184,0.22) inset",
+                        }}
+                      >
+                        <p className="text-[13px] font-extrabold leading-5 text-slate-900">{p.title}</p>
+                        <p className="mt-2 text-[12px] leading-5 text-slate-600">{p.sub}</p>
+
+                        <motion.div
+                          className="mt-3 h-[2px] w-16 rounded-full"
+                          style={gradientBar}
+                          animate={{ opacity: isActive ? 0.95 : 0.35, width: isActive ? 92 : 64 }}
+                          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                        />
+                      </div>
+                    </motion.div>
                   );
                 })}
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-              <motion.div
-                key={focus}
-                initial={{ y: 10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.35 }}
-                className="mt-5 rounded-2xl border bg-white/70 p-4"
-                style={{ borderColor: PURPLE.haze2 }}
-              >
-                <div className="text-sm font-semibold" style={{ color: PURPLE.ink }}>
-                  {focusOptions.find((x) => x.key === focus)?.title}
+/* ---------------- PAGE ---------------- */
+export default function BrandIgniteAbout() {
+  const imgs = {
+    strategy: "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1600&q=80",
+    growth: "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1600&q=80",
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900">
+      <AboutTopHero />
+
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-slate-200/40 blur-3xl" />
+        <div className="absolute top-48 -right-32 h-96 w-96 rounded-full bg-slate-200/35 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-slate-200/25 blur-3xl" />
+      </div>
+
+      {/* SECTION: Brands Are Business Assets */}
+      <section className="relative py-14 md:py-18">
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
+          <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+            <div>
+              <CinematicTitle lines={["Brands Are", "Business Assets"]} />
+              <motion.p variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="mt-6 text-[15px] leading-7 text-slate-600">
+                According to us, a brand isn’t a logo or a campaign. It is how a business is  chosen, remembered, and trusted — long after the first interaction.
+                We initiate the point where strategy meets storytelling, ensuring every brand earns its place.
+              </motion.p>
+            </div>
+
+            <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="relative">
+              <div className="relative h-[340px] md:h-[380px]">
+                <div className="absolute inset-0 rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                  <img src={imgs.strategy} alt="Strategy planning" className="h-full w-full object-cover" loading="lazy" />
                 </div>
-                <div className="mt-1 text-sm" style={{ color: "rgba(42,14,69,0.74)" }}>
-                  {focusOptions.find((x) => x.key === focus)?.body}
+                <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-white/80 via-white/10 to-transparent" />
+                <div className="absolute left-5 bottom-5">
+                  <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm">
+                    <p className="text-sm font-semibold">Strategy meets storytelling</p>
+                    <p className="text-sm text-slate-600">Every move earns its place</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: What we're known for */}
+      <section className="relative py-14 md:py-18">
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
+          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="mb-7">
+            <div className="inline-flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-slate-900/70" />
+              <p className="text-xs font-semibold tracking-widest text-slate-600 uppercase">What We’re Known For</p>
+            </div>
+            <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">Branding With Meaning. Marketing With Momentum.</h2>
+            <p className="mt-3 text-[15px] leading-7 text-slate-600 max-w-3xl">Every engagement is designed to create momentum — not just attention.</p>
+          </motion.div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {[
+              {
+                title: "Brand Architecture & Positioning",
+                desc: "Clarify what you stand for — and why it matters.",
+                img: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
+              },
+              {
+                title: "Visual Identity Systems",
+                desc: "Design consistency that scales across touchpoints.",
+                img: "https://images.unsplash.com/photo-1522199755839-a2bacb67c546?auto=format&fit=crop&w=1600&q=80",
+              },
+              {
+                title: "Strategic Marketing & Campaign Design",
+                desc: "Precision planning built for outcomes.",
+                img: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1600&q=80",
+              },
+              {
+                title: "Content & Digital Brand Presence",
+                desc: "Make your message coherent everywhere.",
+                img: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=80",
+              },
+              {
+                title: "Go-To-Market & Growth Enablement",
+                desc: "Turn clarity into launch-ready momentum.",
+                img: imgs.growth,
+              },
+              {
+                title: "Momentum, not noise",
+                desc: "Strong brands move deliberately — then win repeatedly.",
+                img: "https://images.unsplash.com/photo-1553484771-371a605b060b?auto=format&fit=crop&w=1600&q=80",
+              },
+            ].map((card, i) => (
+              <motion.div
+                key={card.title}
+                variants={i % 2 === 0 ? slideL : slideR}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.25 }}
+                className="rounded-3xl border border-slate-200 bg-white/80 shadow-sm overflow-hidden"
+              >
+                <div className="relative">
+                  <img src={card.img} alt={card.title} className="h-40 w-full object-cover" loading="lazy" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-white/85 to-transparent" />
+                </div>
+                <div className="p-6">
+                  <p className="text-base font-semibold text-slate-900">{card.title}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{card.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CreativeLensHeroSection />
+      <EcosystemVideoSection />
+      <BrandsInMotionOrbit />
+
+      <footer className="relative pb-16">
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
+          <div className="rounded-3xl border border-slate-200 bg-white/80 shadow-sm overflow-hidden">
+            <div className="grid gap-8 md:grid-cols-12 p-7 md:p-10">
+              <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="md:col-span-7">
+                <div className="inline-flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-slate-900/70" />
+<p className="text-xs font-semibold tracking-widest text-slate-600 uppercase">
+  The Brand-Ignite Standard
+</p>
+                </div>
+
+                <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">No Hype. Only Impact.</h2>
+
+                <div className="mt-4 space-y-2 text-[15px] leading-7 text-slate-600">
+                  <p>We bring clarity where there’s confusion.</p>
+                  <p>Focus where there’s fragmentation.</p>
+                  <p>Consistency where brands tend to drift.</p>
+                  <p className="pt-2">Because strong brands aren’t built loudly — they’re built deliberately.</p>
+                </div>
+              </motion.div>
+
+              <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="md:col-span-5">
+                <div className="relative h-full min-h-[220px] rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                  <img
+                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&q=80"
+                    alt="Team collaboration"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/25 to-transparent" />
+                  <div className="absolute left-6 bottom-6 right-6">
+                    <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm">
+                      <p className="text-sm font-semibold text-slate-900">Deliberate brand-building</p>
+                      <p className="mt-1 text-sm text-slate-600">Clarity → Focus → Consistency</p>
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             </div>
           </div>
 
-          {/* right visual mosaic */}
-          <div className="relative">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="relative overflow-hidden rounded-[34px] border bg-white/70 p-3 shadow-[0_10px_50px_rgba(71,28,111,0.14)] backdrop-blur"
-              style={{ borderColor: PURPLE.haze2 }}
-            >
-              <div className="grid gap-3">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-3xl">
-                  <img
-                    src={images.hero}
-                    alt="Brand Ignite mood"
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, transparent 40%, rgba(42,14,69,0.35) 100%)",
-                    }}
-                  />
-                  <div className="absolute bottom-3 left-3 rounded-2xl border bg-white/70 px-3 py-2 text-xs font-semibold backdrop-blur"
-                    style={{ borderColor: PURPLE.haze2, color: PURPLE.ink }}
-                  >
-                    Premium. Minimal. Sharp.
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3">
-                  {[images.mosaic1, images.mosaic2, images.mosaic3].map((src, i) => (
-                    <motion.div
-                      key={src}
-                      whileHover={{ y: -6 }}
-                      transition={{ type: "spring", stiffness: 250, damping: 18 }}
-                      className="relative aspect-square overflow-hidden rounded-3xl border bg-white"
-                      style={{ borderColor: PURPLE.haze2 }}
-                    >
-                      <img
-                        src={src}
-                        alt={`Mood ${i + 1}`}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background: "radial-gradient(circle at 30% 30%, rgba(107,42,166,0.15), transparent 60%)",
-                        }}
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-
-            <div
-              className="pointer-events-none absolute -bottom-7 -left-7 h-40 w-40 rounded-full blur-2xl"
-              style={{ background: "rgba(71,28,111,0.18)" }}
-            />
-            <div
-              className="pointer-events-none absolute -top-10 -right-10 h-44 w-44 rounded-full blur-2xl"
-              style={{ background: "rgba(107,42,166,0.16)" }}
-            />
-          </div>
+          <div className="mt-8 text-center text-xs text-slate-500">Brand-Ignite • The Business House</div>
         </div>
-      </section>
+      </footer>
 
-      {/* WHAT WE DO */}
-      <section id="work" className="relative mx-auto max-w-7xl px-6 py-12 md:py-16">
-        <SectionTitle
-          eyebrow="What we do"
-          title="Branding + marketing — designed as one system."
-          desc="Less noise. More signal. Everything looks like it belongs together."
-        />
-
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {capabilities.map((c) => (
-            <SpotlightCard
-              key={c.title}
-              title={c.title}
-              desc={c.desc}
-              icon={c.icon}
-              bullets={c.bullets}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* INTERACTIVE BEFORE/AFTER */}
-      <section className="relative mx-auto max-w-7xl px-6 py-12 md:py-16">
-        <div className="grid items-start gap-10 md:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <div
-              className="mb-4 inline-flex items-center gap-2 rounded-full border bg-white/70 px-3 py-1.5 text-xs font-semibold"
-              style={{ borderColor: PURPLE.haze2, color: PURPLE.deep }}
-            >
-              <Wand2 size={14} style={{ color: PURPLE.mid }} />
-              Interactive
-            </div>
-            <h3 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl" style={{ color: PURPLE.ink }}>
-              Designer clarity, not corporate clutter.
-            </h3>
-            <p className="mt-4 text-sm sm:text-base" style={{ color: "rgba(42,14,69,0.72)" }}>
-              We simplify your story, elevate the visuals, and align every piece of marketing so it feels premium—without
-              becoming “too much”.
-            </p>
-
-            <div className="mt-6 grid gap-3">
-              {[
-                { icon: Sparkles, t: "Fewer words. Bigger impact." },
-                { icon: Target, t: "Messaging that lands in seconds." },
-                { icon: BarChart3, t: "Creative that supports performance." },
-              ].map((x) => {
-                const I = x.icon;
-                return (
-                  <div
-                    key={x.t}
-                    className="flex items-center gap-3 rounded-3xl border bg-white/70 px-4 py-3 shadow-sm backdrop-blur"
-                    style={{ borderColor: PURPLE.haze2 }}
-                  >
-                    <div
-                      className="grid h-10 w-10 place-items-center rounded-2xl border bg-white"
-                      style={{ borderColor: PURPLE.haze2 }}
-                    >
-                      <I size={18} style={{ color: PURPLE.mid }} />
-                    </div>
-                    <div className="text-sm font-semibold" style={{ color: PURPLE.ink }}>
-                      {x.t}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <BeforeAfter leftImage={images.before} rightImage={images.after} />
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="relative mx-auto max-w-7xl px-6 py-12 md:py-16">
-        <SectionTitle
-          eyebrow="FAQ"
-          title="Simple process. Premium output."
-          desc="Fast feedback loops, clean deliverables, and consistent execution."
-        />
-        <div className="mt-10">
-          <FAQ items={faq} />
-        </div>
-      </section>
-
-      {/* FOOTER CTA */}
-      <section className="relative mx-auto max-w-7xl px-6 pb-16">
-        <div
-          className="relative overflow-hidden rounded-[34px] border bg-white/70 p-8 shadow-[0_10px_50px_rgba(71,28,111,0.14)] backdrop-blur md:p-10"
-          style={{ borderColor: PURPLE.haze2 }}
-        >
-          <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-center">
-            <div>
-              <div className="flex items-center gap-2">
-                <Megaphone size={18} style={{ color: PURPLE.mid }} />
-                <span className="text-sm font-semibold" style={{ color: PURPLE.deep }}>
-                  Ready when you are
-                </span>
-              </div>
-              <h3 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl" style={{ color: PURPLE.ink }}>
-                Let’s build a brand people remember.
-              </h3>
-              <p className="mt-3 text-sm sm:text-base" style={{ color: "rgba(42,14,69,0.72)" }}>
-                If you want premium branding and marketing that feels cohesive—this is your studio.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-              <MagneticButton
-                className="border-transparent text-white"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                style={{ background: `linear-gradient(135deg, ${PURPLE.mid}, ${PURPLE.deep})` }}
-              >
-                Back to top
-              </MagneticButton>
-              <MagneticButton
-                className="border bg-white/80"
-                onClick={() => alert("Hook this to your contact page / modal")}
-                style={{ borderColor: PURPLE.haze2, color: PURPLE.deep }}
-              >
-                Start a project
-              </MagneticButton>
-            </div>
-          </div>
-
-          <div
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-3xl"
-            style={{ background: "rgba(71,28,111,0.16)" }}
-          />
-          <div
-            className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full blur-3xl"
-            style={{ background: "rgba(107,42,166,0.14)" }}
-          />
-        </div>
-
-        <footer className="pt-10 text-center text-xs font-semibold" style={{ color: "rgba(42,14,69,0.55)" }}>
-          Brand Ignite • Purple only • Branding + Marketing
-        </footer>
-      </section>
+      <Footer />
     </div>
   );
 }

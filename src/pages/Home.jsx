@@ -1,10 +1,12 @@
 // src/pages/Home.jsx
-// ✅ Skeleton removed (no 3D model / no Canvas / no GLB)
-// ✅ Falling element FIXED: visible + real “falling down” movement + safe across screen sizes
-// ✅ Careful with dimensions: uses clamp() so it never gets too huge / too small
+// ✅ Single OWL only (no duplicate)
+// ✅ Orbit cluster CENTERED exactly (50% / 50%)
+// ✅ Owl is LARGE and sits on top of orbit core
+// ✅ When scroll reaches orbit level → owl fades out (and falling element fades out too)
+// ✅ Safe clamp() sizing
 
 import { NavLink } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Container from "../components/Container";
 import Reveal from "../components/Reveal";
 
@@ -19,37 +21,54 @@ import Footer from "../components/Footer";
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import fallingImg from "../assets/img/Screenshot_2025-12-19_185202-removebg-preview.png";
+import owlImg from "../assets/img/owl.png";
+
+/* =========================
+   ✅ Shared: Orbit Level (center of hero)
+   ========================= */
+function getOrbitY() {
+  // Orbit cluster is centered vertically in hero
+  // Use viewport middle as orbit "level"
+  return typeof window !== "undefined" ? window.innerHeight * 0.5 : 420;
+}
 
 /* =========================
    ✅ FALLING BRAND ELEMENT
-   - visible, actually falls
-   - stays inside viewport
-   - fades after it falls
    ========================= */
 function FallingBrandElement() {
   const { scrollYProgress } = useScroll();
-
-  // Animate only in the early part of the page scroll
   const END = 0.12;
-const y = useTransform(scrollYProgress, [0, END], [0, 20]);
 
-
-  // Slight drift left (premium)
-  const x = useTransform(scrollYProgress, [0, END], [0, -160]);
-
-  // Premium rotation
+  // movement
+  const y = useTransform(scrollYProgress, [0, END], [0, 520]);
+  const x = useTransform(scrollYProgress, [0, END], [0, -170]);
   const rotate = useTransform(scrollYProgress, [0, END], [-14, 22]);
-
-  // Fade out AFTER it has clearly fallen (don’t vanish instantly)
-  const opacity = useTransform(scrollYProgress, [0, END * 0.75, END], [1, 1, 0]);
-
-  // Slight depth shrink
   const scale = useTransform(scrollYProgress, [0, END], [1, 0.92]);
+
+  // fade exactly around orbit level
+  const opacity = useTransform(scrollYProgress, (v) => {
+    const t = Math.min(Math.max(v / END, 0), 1);
+    const yNow = 520 * t;
+
+    // Falling image starts at top-4 (~16px). We want it to fade near orbitY.
+    const orbitY = getOrbitY();
+    const targetY = orbitY - 80; // tweak: aligns with center core visually
+
+    const startFade = targetY - 80;
+    const endFade = targetY + 20;
+
+    if (yNow < startFade) return 1;
+    if (yNow > endFade) return 0;
+
+    const p = (yNow - startFade) / (endFade - startFade);
+    return 1 - p;
+  });
 
   return (
     <motion.img
       src={fallingImg}
       alt="Brand accent"
+      draggable={false}
       className="pointer-events-none fixed right-4 top-4 z-[90] drop-shadow-[0_30px_70px_rgba(0,0,0,0.35)]"
       style={{
         x,
@@ -57,7 +76,7 @@ const y = useTransform(scrollYProgress, [0, END], [0, 20]);
         rotate,
         opacity,
         scale,
-        width: "clamp(84px, 10vw, 150px)", // ✅ safe on all screens
+        width: "clamp(92px, 10.5vw, 160px)",
         height: "auto",
         willChange: "transform, opacity",
       }}
@@ -69,14 +88,38 @@ const y = useTransform(scrollYProgress, [0, END], [0, 20]);
    ✅ ORBIT (CENTER HERO)
    ======================= */
 function OrbitCluster() {
-  const ring1 = ["Branding", "Marketing", "Strategy", "Content"];
-  const ring2 = ["Design", "Web", "Growth", "Performance"];
+  const ring1 = useMemo(() => ["Branding", "Marketing", "Strategy", "Content"], []);
+  const ring2 = useMemo(() => ["Design", "Web", "Growth", "Performance"], []);
+  const MASTER = 42;
 
-  const MASTER = 42; // seconds
+  const { scrollYProgress } = useScroll();
+  const END = 0.12;
+
+  const owlOpacity = useTransform(scrollYProgress, (v) => {
+    const t = Math.min(Math.max(v / END, 0), 1);
+    const yNow = 520 * t;
+
+    const orbitY = typeof window !== "undefined" ? window.innerHeight * 0.62 : 520; // ✅ match new down position
+    const targetY = orbitY - 80;
+
+    const startFade = targetY - 55;
+    const endFade = targetY + 10;
+
+    if (yNow < startFade) return 1;
+    if (yNow > endFade) return 0;
+
+    const p = (yNow - startFade) / (endFade - startFade);
+    return 1 - p;
+  });
+
+  const owlScale = useTransform(scrollYProgress, (v) => {
+    const t = Math.min(Math.max(v / END, 0), 1);
+    return 1 + Math.sin(t * Math.PI) * 0.03;
+  });
 
   return (
     <div
-      className="pointer-events-none absolute left-1/2 top-[78%] -translate-x-1/2 -translate-y-1/2 z-[18]"
+      className="pointer-events-none absolute left-1/2 top-[92%] -translate-x-1/2 -translate-y-1/2 z-[18]"
       style={{ perspective: "1200px" }}
     >
       <div
@@ -86,28 +129,97 @@ function OrbitCluster() {
         }}
       />
 
-      <div className="relative h-[340px] w-[340px]">
-        {/* CORE */}
-        <div className="absolute inset-0 grid place-items-center">
+      <div className="relative isolate h-[360px] w-[360px] sm:h-[420px] sm:w-[420px]">
+        {/* ✅ CENTER CORE + OWL (NOW PERFECTLY CENTERED) */}
+        <motion.div
+          className="absolute left-1/2 top-1/2 z-[9999] grid place-items-center"
+          style={{
+            opacity: owlOpacity,
+            scale: owlScale,
+            x: "-50%",   // ✅ correct centering with framer
+            y: "-50%",   // ✅ correct centering with framer
+            willChange: "transform, opacity",
+          }}
+        >
           <div
-            className="h-[92px] w-[92px] rounded-full border border-white/18 bg-white/6 backdrop-blur grid place-items-center"
+            className="relative grid place-items-center rounded-full"
             style={{
-              boxShadow: "0 40px 120px rgba(0,0,0,0.65), inset 0 0 22px rgba(255,255,255,0.07)",
+              width: "clamp(170px, 16vw, 230px)",
+              height: "clamp(170px, 16vw, 230px)",
+              background: "rgba(255,255,255,0.06)",
+              border: "1px solid rgba(255,255,255,0.20)",
+              backdropFilter: "blur(12px)",
+              boxShadow:
+                "0 55px 150px rgba(0,0,0,0.75), inset 0 0 30px rgba(255,255,255,0.10)",
             }}
           >
-            <div className="text-center">
-              <div className="text-[10px] tracking-[0.28em] text-white/60">CORE</div>
-              <div className="mt-1 text-sm font-semibold text-white">Brand-Ignite</div>
+            <div
+              className="absolute inset-[-12px] rounded-full"
+              style={{
+                border: "1px solid rgba(255,255,255,0.14)",
+                animation: "pulseRing 2.2s ease-in-out infinite",
+              }}
+            />
+
+            <div className="absolute inset-0 rounded-full" style={{ overflow: "hidden" }}>
+              <div
+                className="absolute inset-[-30%]"
+                style={{
+                  background:
+                    "linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 45%, transparent 60%)",
+                  transform: "translateX(-40%) rotate(12deg)",
+                  animation: "shimmerSweep 2.6s ease-in-out infinite",
+                  opacity: 0.8,
+                }}
+              />
+            </div>
+
+            <div
+              className="grid place-items-center rounded-full"
+              style={{
+                width: "84%",
+                height: "84%",
+                background:
+                  "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 45%, rgba(255,255,255,0) 75%)",
+                border: "1px solid rgba(255,255,255,0.10)",
+              }}
+            >
+              <img
+                src={owlImg}
+                alt="Brand Owl"
+                draggable={false}
+                style={{
+                  width: "clamp(105px, 9.5vw, 155px)",
+                  height: "auto",
+                  display: "block",
+                  filter:
+                    "brightness(1.55) contrast(1.25) drop-shadow(0 22px 70px rgba(0,0,0,0.9)) drop-shadow(0 0 18px rgba(255,255,255,0.18))",
+                }}
+              />
             </div>
           </div>
-        </div>
+
+          <style>{`
+            @keyframes shimmerSweep {
+              0%   { transform: translateX(-55%) rotate(12deg); opacity: .0; }
+              25%  { opacity: .65; }
+              50%  { transform: translateX(25%) rotate(12deg); opacity: .85; }
+              100% { transform: translateX(65%) rotate(12deg); opacity: .0; }
+            }
+            @keyframes pulseRing {
+              0%   { transform: scale(1); opacity: .35; }
+              50%  { transform: scale(1.04); opacity: .55; }
+              100% { transform: scale(1); opacity: .35; }
+            }
+          `}</style>
+        </motion.div>
 
         {/* RING 1 */}
         <div
           className="ring ring1"
           style={{
             ["--dur"]: `${MASTER}s`,
-            ["--r"]: "120px",
+            ["--r"]: "140px",
             ["--start"]: "-32deg",
             ["--delay"]: `-${MASTER * 0.18}s`,
           }}
@@ -127,7 +239,7 @@ function OrbitCluster() {
           className="ring ring2"
           style={{
             ["--dur"]: `${MASTER * 1.5}s`,
-            ["--r"]: "170px",
+            ["--r"]: "200px",
             ["--start"]: "12deg",
             ["--delay"]: `-${MASTER * 0.55}s`,
           }}
@@ -150,9 +262,14 @@ function OrbitCluster() {
           transform-style: preserve-3d;
           will-change: transform;
           animation-delay: var(--delay);
+          z-index: 1;
         }
         .ring1{ animation: spin var(--dur) linear infinite; }
-        .ring2{ animation: spinReverse var(--dur) linear infinite; transform: translateZ(-120px); }
+        .ring2{
+          animation: spinReverse var(--dur) linear infinite;
+          transform: translateZ(-120px);
+          z-index: 0;
+        }
 
         .stroke{ position:absolute; inset:0; border-radius:999px; }
         .stroke1{ border:1px solid rgba(255,255,255,0.14); }
@@ -166,12 +283,7 @@ function OrbitCluster() {
           transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
         }
 
-        .chipWrap{
-          display:inline-block;
-          backface-visibility:hidden;
-          will-change: transform;
-          animation-delay: var(--delay);
-        }
+        .chipWrap{ display:inline-block; backface-visibility:hidden; will-change: transform; }
         .counter1{ animation: counterSpin var(--dur) linear infinite; }
         .counter2{ animation: counterSpinReverse var(--dur) linear infinite; }
 
@@ -188,38 +300,16 @@ function OrbitCluster() {
           transform: translateZ(20px);
           white-space: nowrap;
         }
-        .chip1{
-          color:rgba(255,255,255,0.88);
-          background:rgba(255,255,255,0.07);
-          border:1px solid rgba(255,255,255,0.16);
-        }
-        .chip2{
-          color:rgba(255,255,255,0.72);
-          background:rgba(255,255,255,0.05);
-          border:1px solid rgba(255,255,255,0.12);
-        }
+        .chip1{ color:rgba(255,255,255,0.88); background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.16); }
+        .chip2{ color:rgba(255,255,255,0.72); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); }
 
-        @keyframes spin{
-          from{ transform: rotate(var(--start)); }
-          to{ transform: rotate(calc(var(--start) + 360deg)); }
-        }
+        @keyframes spin{ from{ transform: rotate(var(--start)); } to{ transform: rotate(calc(var(--start) + 360deg)); } }
         @keyframes spinReverse{
           from{ transform: translateZ(-120px) rotate(calc(var(--start) + 360deg)); }
           to{ transform: translateZ(-120px) rotate(var(--start)); }
         }
-
-        @keyframes counterSpin{
-          from{ transform: rotate(calc(-1 * var(--start))); }
-          to{ transform: rotate(calc(-1 * var(--start) - 360deg)); }
-        }
-        @keyframes counterSpinReverse{
-          from{ transform: rotate(calc(-1 * var(--start))); }
-          to{ transform: rotate(calc(-1 * var(--start) + 360deg)); }
-        }
-
-        @media (prefers-reduced-motion: reduce){
-          .ring1,.ring2,.counter1,.counter2{ animation:none }
-        }
+        @keyframes counterSpin{ from{ transform: rotate(calc(-1 * var(--start))); } to{ transform: rotate(calc(-1 * var(--start) - 360deg)); } }
+        @keyframes counterSpinReverse{ from{ transform: rotate(calc(-1 * var(--start))); } to{ transform: rotate(calc(-1 * var(--start) + 360deg)); } }
       `}</style>
     </div>
   );
@@ -267,26 +357,21 @@ export default function Home() {
 
   return (
     <main className="relative bg-white font-mont">
-      {/* ✅ visible falling element */}
       <FallingBrandElement />
 
-      {/* ✅ ONE GLOBAL BACKGROUND FOR ALL WHITE SECTIONS */}
       <div className="pointer-events-none absolute inset-0 z-0">
         <div className="absolute -left-60 top-[-140px] h-[760px] w-[760px] rounded-full bg-brand-violet/10 blur-[190px]" />
         <div className="absolute right-[-340px] top-[-220px] h-[820px] w-[820px] rounded-full bg-brand-magenta/10 blur-[210px]" />
         <div className="absolute left-[35%] top-[35%] h-[860px] w-[860px] rounded-full bg-brand-navy/10 blur-[220px]" />
       </div>
 
-      {/* ================= HERO (black) ================= */}
       <section className="relative z-[5] min-h-[100vh] overflow-hidden bg-black text-white">
-        {/* hero glow */}
         <div className="pointer-events-none absolute inset-0 z-0 opacity-70">
           <div className="absolute -left-40 top-20 h-[520px] w-[520px] rounded-full bg-brand-violet blur-[120px]" />
           <div className="absolute right-[-220px] top-[-120px] h-[520px] w-[520px] rounded-full bg-brand-magenta blur-[140px]" />
           <div className="absolute left-[35%] top-[55%] h-[520px] w-[520px] rounded-full bg-brand-navy blur-[140px]" />
         </div>
 
-        {/* angled shape */}
         <div
           className="pointer-events-none absolute left-[-8%] top-[42%] z-0 h-[520px] w-[820px] -translate-y-1/2 rotate-[-12deg] rounded-[48px] opacity-90"
           style={{
@@ -296,12 +381,11 @@ export default function Home() {
           }}
         />
 
-        {/* ✅ ORBIT CENTER */}
+        {/* ✅ Orbit CENTER */}
         <OrbitCluster />
 
         <Container className="relative z-10 pt-24 pb-16">
           <div className="grid items-end gap-10 lg:grid-cols-12">
-            {/* LEFT */}
             <div className="lg:col-span-8">
               <Reveal delay={0}>
                 <div className="mb-4 inline-flex items-center gap-2 text-xs tracking-wide text-white/70">
@@ -331,20 +415,16 @@ export default function Home() {
               </Reveal>
             </div>
 
-            {/* RIGHT */}
             <div className="lg:col-span-4 lg:pb-6">
               <Reveal delay={240}>
                 <p className="max-w-md text-sm leading-7 text-white/75 sm:text-base">
-                  Brand-Ignite partners with founders and leadership teams to build
-                  credibility, authority, and long-term growth — without shortcuts,
-                  hype, or reputational risk.
+                  Brand-Ignite partners with founders and leadership teams to build credibility,
+                  authority, and long-term growth — without shortcuts, hype, or reputational risk.
                 </p>
               </Reveal>
 
               <Reveal delay={320}>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col">
-                 
-
                   <NavLink
                     to="/contact"
                     className="rounded-2xl border border-white/20 bg-white/10 px-6 py-3 text-center text-sm font-bold text-white hover:bg-white/15"
@@ -359,11 +439,9 @@ export default function Home() {
           <div className="h-[45vh]" />
         </Container>
 
-        {/* ✅ keep your other hero effects */}
         <TinyPlanetFloat />
       </section>
 
-      {/* ✅ WHITE SECTIONS */}
       <SectionPhilosophy />
       <SectionWhoWeWorkWith />
       <SectionHowWeWork />
