@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Container from "./Container";
 
 // ✅ full background image
@@ -8,11 +8,13 @@ import portalImg from "../assets/img/Abstract.jpg";
 // Icons
 import { Rocket, Flame, TrendingUp } from "lucide-react";
 
+/* =========================
+   utils
+========================= */
 function mod(n, m) {
   return ((n % m) + m) % m;
 }
 
-// returns a wrapped distance: -2..2 for a 5-slot style (works with 3 items too)
 function shortestDiff(i, active, len) {
   let d = i - active;
   if (d > len / 2) d -= len;
@@ -20,6 +22,162 @@ function shortestDiff(i, active, len) {
   return d;
 }
 
+/**
+ * ✅ Mobile-like detection:
+ * - Touch devices (pointer: coarse) OR
+ * - width <= 1024 (covers phones + tablets + many “mobile landscape” cases)
+ */
+function isMobileLikeNow() {
+  if (typeof window === "undefined") return false;
+  const mqCoarse = window.matchMedia?.("(pointer: coarse)").matches;
+  const mqHoverNone = window.matchMedia?.("(hover: none)").matches;
+  const mqWidth = window.matchMedia?.("(max-width: 1024px)").matches;
+  return (mqCoarse && mqHoverNone) || mqWidth;
+}
+
+/* =========================
+   desktop sizing (no-touch)
+   + neat arc params
+========================= */
+function getDesktopCfg() {
+  if (typeof window === "undefined")
+    return {
+      cardW: 420,
+      gap: 52, // ✅ slightly tighter but still safe
+      arcY: 34, // ✅ neat arc step
+    };
+
+  const w = window.innerWidth;
+
+  // laptops / tight desktops
+  if (w < 1280) return { cardW: 380, gap: 40, arcY: 30 };
+
+  // normal/large desktops
+  return { cardW: 420, gap: 52, arcY: 34 };
+}
+
+/* =========================
+   particles (lightweight)
+========================= */
+function Particles({ count = 28 }) {
+  const reduce = useReducedMotion();
+
+  const dots = useMemo(() => {
+    const colors = [
+      "rgba(216,180,254,0.55)",
+      "rgba(167,139,250,0.55)",
+      "rgba(124,58,237,0.55)",
+      "rgba(179,136,255,0.55)",
+    ];
+
+    return Array.from({ length: count }).map((_, i) => {
+      const left = (i * 37) % 100;
+      const top = (i * 23) % 100;
+      const size = 2 + ((i * 11) % 4);
+      const dur = 4.5 + (i % 6) * 0.75;
+      const delay = (i % 10) * 0.22;
+      const color = colors[i % colors.length];
+      const blur = size <= 2 ? 0.2 : 0.6;
+      return { left, top, size, dur, delay, color, blur };
+    });
+  }, [count]);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[1]">
+      {dots.map((d, idx) => (
+        <motion.span
+          key={idx}
+          className="absolute rounded-full"
+          style={{
+            left: `${d.left}%`,
+            top: `${d.top}%`,
+            width: d.size,
+            height: d.size,
+            background: d.color,
+            filter: `blur(${d.blur}px)`,
+            boxShadow: `0 0 18px ${d.color}`,
+            opacity: 0.35,
+          }}
+          animate={
+            reduce
+              ? { opacity: 0.28 }
+              : {
+                  y: [0, -14, 0],
+                  opacity: [0.22, 0.55, 0.22],
+                  scale: [1, 1.15, 1],
+                }
+          }
+          transition={
+            reduce
+              ? { duration: 0.01 }
+              : {
+                  duration: d.dur,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: d.delay,
+                }
+          }
+        />
+      ))}
+
+      {!reduce && (
+        <>
+          <motion.div
+            className="absolute -left-24 top-20 h-72 w-72 rounded-full blur-[90px]"
+            style={{ background: "rgba(179,136,255,0.14)" }}
+            animate={{
+              y: [0, -18, 0],
+              x: [0, 10, 0],
+              opacity: [0.35, 0.55, 0.35],
+            }}
+            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute -right-24 bottom-10 h-80 w-80 rounded-full blur-[100px]"
+            style={{ background: "rgba(124,58,237,0.12)" }}
+            animate={{
+              y: [0, 16, 0],
+              x: [0, -12, 0],
+              opacity: [0.25, 0.5, 0.25],
+            }}
+            transition={{ duration: 10.5, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+/* =========================
+   word-by-word title (tight)
+========================= */
+function WordByWordTitle({ text, className = "", highlight = false, delay = 0 }) {
+  const words = text.split(" ");
+  return (
+    <span className={`inline-flex flex-wrap ${className}`}>
+      {words.map((word, i) => (
+        <motion.span
+          key={i}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: delay + i * 0.08 }}
+          className={`inline-block ${
+            highlight
+              ? "bg-clip-text text-transparent bg-gradient-to-r from-[#D8B4FE] via-[#A78BFA] to-[#7C3AED]"
+              : ""
+          }`}
+        >
+          {word}
+          <span>&nbsp;</span>
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+/* =========================
+   component
+========================= */
 export default function SectionImpactArc() {
   const cards = useMemo(
     () => [
@@ -52,32 +210,102 @@ export default function SectionImpactArc() {
   );
 
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const [isMobileLike, setIsMobileLike] = useState(() => isMobileLikeNow());
+  const [desktopCfg, setDesktopCfg] = useState(() => getDesktopCfg());
+
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef(null);
+
   const len = cards.length;
 
-  // ✅ auto rotate (repeat)
-  useEffect(() => {
-    const id = setInterval(() => {
-      setActive((a) => mod(a + 1, len));
-    }, 2600);
-    return () => clearInterval(id);
-  }, [len]);
+  const pauseTimer = useRef(null);
+  const intervalRef = useRef(null);
 
   const prev = () => setActive((a) => mod(a - 1, len));
   const next = () => setActive((a) => mod(a + 1, len));
 
+  const pauseTemporarily = (ms = 2200) => {
+    setPaused(true);
+    if (pauseTimer.current) clearTimeout(pauseTimer.current);
+    pauseTimer.current = setTimeout(() => setPaused(false), ms);
+  };
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsMobileLike(isMobileLikeNow());
+      setDesktopCfg(getDesktopCfg());
+    };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sectionRef.current) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.55),
+      { threshold: [0, 0.25, 0.55, 0.8] }
+    );
+
+    obs.observe(sectionRef.current);
+    return () => obs.disconnect();
+  }, []);
+
+  // ✅ Desktop auto-rotate (faster), StrictMode-safe
+  useEffect(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+
+    if (paused) return;
+    if (isMobileLike) return; // no auto on mobile/tablet
+    if (!inView) return;
+
+    intervalRef.current = setInterval(() => {
+      setActive((a) => mod(a + 1, len));
+    }, 2200);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [len, paused, isMobileLike, inView]);
+
+  useEffect(() => {
+    return () => {
+      if (pauseTimer.current) clearTimeout(pauseTimer.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
   return (
-    <section className="relative overflow-hidden font-mont">
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden font-mont [overflow-anchor:none]"
+      onTouchStart={() => pauseTemporarily(2600)}
+      onWheel={() => pauseTemporarily(1600)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      style={{ contain: "layout paint" }}
+    >
       {/* ✅ FULL BACKGROUND IMAGE */}
       <div className="absolute inset-0">
         <img
           src={portalImg}
           alt=""
-className="h-full w-full object-cover object-[55%_50%]"
+          className="h-full w-full object-cover object-[55%_50%]"
           draggable="false"
         />
-        {/* darken for readability */}
-<div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/65 to-transparent" />
-        {/* subtle color wash (premium) */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/65 to-transparent" />
         <div
           className="absolute inset-0 opacity-80"
           style={{
@@ -87,17 +315,18 @@ className="h-full w-full object-cover object-[55%_50%]"
         />
       </div>
 
-      <Container className="relative py-20 sm:py-28">
+      {/* ✅ PARTICLES OVERLAY */}
+      <Particles count={28} />
+
+      <Container className="relative py-90 sm:py-28">
         {/* Title */}
         <div className="mx-auto max-w-5xl text-center">
           <div className="text-xs tracking-[0.32em] text-white/70">TIMELINE</div>
 
           <h2 className="mt-3 text-[38px] font-extrabold leading-[0.95] tracking-tight text-white sm:text-[60px] md:text-[72px]">
-            THE{" "}
-            <span className="bg-gradient-to-r from-[#D8B4FE] via-[#A78BFA] to-[#7C3AED] bg-clip-text text-transparent">
-              BRAND-IGNITE
-            </span>{" "}
-            IMPACT ARC
+            <WordByWordTitle text="THE" />
+            <WordByWordTitle text="BRAND-IGNITE" highlight delay={0.15} />
+            <WordByWordTitle text="IMPACT ARC" delay={0.35} />
           </h2>
 
           <p className="mt-4 mx-auto max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
@@ -107,70 +336,97 @@ className="h-full w-full object-cover object-[55%_50%]"
 
         {/* Carousel */}
         <div className="relative mt-14">
-          {/* stage height (avoid overlap / jitter) */}
-+ <div className="relative mx-auto h-[520px] max-w-[1100px]">
-            {/* soft base glow */}
+          <div className="relative mx-auto h-[520px] max-w-[1100px]">
             <div className="pointer-events-none absolute left-1/2 top-[330px] h-[220px] w-[720px] -translate-x-1/2 rounded-full bg-violet-400/15 blur-[70px]" />
 
-            {cards.map((c, i) => {
-              const d = shortestDiff(i, active, len);
-              const abs = Math.abs(d);
-
-              // ✅ stable positions (prevents “random overlap”)
-              // Keep everything on a single row, fixed spacing
-              const x = d * 360; // more spacing than before
-              const scale = d === 0 ? 1 : abs === 1 ? 0.84 : 0.72;
-              const opacity = d === 0 ? 1 : abs === 1 ? 0.45 : 0.18;
-              const y = d === 0 ? 0 : abs === 1 ? 16 : 28;
-              const blur = d === 0 ? 0 : abs === 1 ? 2.5 : 6;
-
-              // ✅ strict zIndex ordering so center always stays on top
-              const zIndex = d === 0 ? 50 : abs === 1 ? 30 : 10;
-
-              return (
+            {/* ✅ MOBILE: single centered card only */}
+            {isMobileLike ? (
+              <div className="absolute left-1/2 top-0 -translate-x-1/2 w-[92vw] max-w-[420px]">
                 <motion.div
-                  key={i}
-className="absolute left-[28%] top-0 w-[340px] -translate-x-1/2 sm:w-[420px]"
-                  animate={{
-                    x,
-                    y,
-                    scale,
-                    opacity,
-                    filter: `blur(${blur}px)`,
-                    zIndex,
-                  }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 120,
-                    damping: 18,
-                    mass: 0.9,
-                  }}
-                  style={{
-                    // prevents odd “click + repaint” overlap artifacts
-                    willChange: "transform, opacity, filter",
-                    pointerEvents: d === 0 ? "auto" : "none",
-                  }}
+                  key={active}
+                  initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 140, damping: 18, mass: 0.9 }}
+                  style={{ willChange: "transform, opacity" }}
                 >
-                  <GlassCard data={c} isActive={d === 0} />
+                  <GlassCard data={cards[active]} isActive />
                 </motion.div>
-              );
-            })}
+              </div>
+            ) : (
+              // ✅ DESKTOP: NEAT arc layout (symmetry, no-touch, not messy)
+              cards.map((c, i) => {
+                const d = shortestDiff(i, active, len);
+                const abs = Math.abs(d);
+
+                // ✅ never-touch spacing
+                const cardW = desktopCfg.cardW;
+                const spacing = cardW + desktopCfg.gap;
+
+                // ✅ neat arc (fixed steps = cleaner than power curve)
+                const x = d * spacing;
+                const y =
+                  d === 0 ? 0 : abs === 1 ? desktopCfg.arcY : desktopCfg.arcY * 1.6;
+
+                // ✅ hierarchy (clean)
+                const scale = d === 0 ? 1 : abs === 1 ? 0.88 : 0.76;
+                const opacity = d === 0 ? 1 : abs === 1 ? 0.6 : 0.25;
+
+                const zIndex = d === 0 ? 50 : abs === 1 ? 30 : 10;
+                const blurClass = d === 0 ? "blur-0" : abs === 1 ? "blur-[2px]" : "blur-[6px]";
+
+                // ✅ allow clicking side cards too (more natural)
+                const canClick = abs <= 1;
+
+                return (
+                  <div
+                    key={i}
+                    className={`absolute top-0 left-1/2 -translate-x-1/2 ${blurClass}`}
+                    style={{
+                      width: cardW,
+                      zIndex,
+                      pointerEvents: canClick ? "auto" : "none",
+                    }}
+                  >
+                    <motion.div
+                      animate={{ x, y, scale, opacity }}
+                      transition={{ type: "spring", stiffness: 120, damping: 18, mass: 0.9 }}
+                      style={{ willChange: "transform, opacity" }}
+                      onClick={() => {
+                        if (abs <= 1) {
+                          pauseTemporarily(2600);
+                          setActive(i);
+                        }
+                      }}
+                    >
+                      <GlassCard data={c} isActive={d === 0} />
+                    </motion.div>
+                  </div>
+                );
+              })
+            )}
 
             {/* Controls */}
             <div className="absolute left-1/2 top-[430px] -translate-x-1/2 flex items-center gap-3">
               <button
-                onClick={prev}
+                type="button"
+                onClick={() => {
+                  pauseTemporarily();
+                  prev();
+                }}
                 className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
               >
                 Prev
               </button>
 
-              {/* dots */}
               <div className="flex items-center gap-2">
                 {cards.map((_, i) => (
                   <button
+                    type="button"
                     key={i}
-                    onClick={() => setActive(i)}
+                    onClick={() => {
+                      pauseTemporarily();
+                      setActive(i);
+                    }}
                     className={`h-2.5 w-2.5 rounded-full transition ${
                       i === active ? "bg-white" : "bg-white/35"
                     }`}
@@ -180,12 +436,22 @@ className="absolute left-[28%] top-0 w-[340px] -translate-x-1/2 sm:w-[420px]"
               </div>
 
               <button
-                onClick={next}
+                type="button"
+                onClick={() => {
+                  pauseTemporarily();
+                  next();
+                }}
                 className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
               >
                 Next
               </button>
             </div>
+
+            {isMobileLike && (
+              <div className="pointer-events-none absolute left-1/2 top-[470px] -translate-x-1/2 text-[11px] text-white/55">
+                Tap dots / Prev / Next to switch phases
+              </div>
+            )}
           </div>
         </div>
       </Container>
@@ -193,6 +459,9 @@ className="absolute left-[28%] top-0 w-[340px] -translate-x-1/2 sm:w-[420px]"
   );
 }
 
+/* =========================
+   card
+========================= */
 function GlassCard({ data, isActive }) {
   const { phase, name, months, desc, Icon, accent } = data;
 
@@ -210,7 +479,6 @@ function GlassCard({ data, isActive }) {
           "linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06))",
       }}
     >
-      {/* premium glass shine */}
       <div
         className="pointer-events-none absolute inset-0 opacity-95"
         style={{
@@ -219,7 +487,6 @@ function GlassCard({ data, isActive }) {
         }}
       />
 
-      {/* active aura */}
       {isActive && (
         <div
           className="pointer-events-none absolute -inset-6 opacity-70 blur-[28px]"
@@ -236,10 +503,7 @@ function GlassCard({ data, isActive }) {
             {phase}
           </div>
 
-          {/* ✅ months highlighted strongly */}
-          <div
-className={`rounded-full border border-white/20 bg-gradient-to-r from-[#4A148C] via-[#6A1B9A] to-[#311B92] px-3 py-1 text-[11px] font-extrabold text-white shadow-[0_12px_30px_rgba(0,0,0,0.35)]`}
-          >
+          <div className="rounded-full border border-white/20 bg-gradient-to-r from-[#4A148C] via-[#6A1B9A] to-[#311B92] px-3 py-1 text-[11px] font-extrabold text-white shadow-[0_12px_30px_rgba(0,0,0,0.35)]">
             {months}
           </div>
         </div>
@@ -260,15 +524,12 @@ className={`rounded-full border border-white/20 bg-gradient-to-r from-[#4A148C] 
           </div>
         </div>
 
-        {/* accent line */}
         <div className="mt-7 h-[2px] w-full rounded-full bg-white/10" />
-        <div className={`-mt-[2px] h-[2px] w-[62%] rounded-full bg-gradient-to-r ${accent}`} />
-
-        {/* badge */}
-        
+        <div
+          className={`-mt-[2px] h-[2px] w-[62%] rounded-full bg-gradient-to-r ${accent}`}
+        />
       </div>
 
-      {/* corner shine */}
       <div
         className="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full opacity-60"
         style={{

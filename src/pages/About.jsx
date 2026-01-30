@@ -1,14 +1,38 @@
 // BrandIgniteAbout.jsx
-// ✅ Full updated file
-// ✅ FIXES (this update):
-//    1) BrandIgnite -> Brand-Ignite (hyphen) everywhere in this file
-//    2) "Brand-Ignite is the branding and marketing arm..." is now ONE line
-//    3) Rewrote the "defining moments" line
+// ✅ Full updated file + SEO (NO react-helmet) for React 19
+// ✅ Uses https://brand-ignite.com/ as domain (canonical + OG)
+// ✅ About page canonical: https://brand-ignite.com/about
+// ✅ Desktop stays SAME premium layout
+// ✅ FIX: “BRANDS IN MOTION” responsive on mobile/tablet (no cut, no overlap, no weird scroll)
 
 import Footer from "../components/Footer";
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
+
+/* =========================
+   ✅ SEO (NO LIBRARY)
+   ========================= */
+function setMetaTag(attr, key, content) {
+  if (typeof document === "undefined") return;
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
+
+function setCanonical(href) {
+  if (typeof document === "undefined") return;
+  let link = document.querySelector(`link[rel="canonical"]`);
+  if (!link) {
+    link = document.createElement("link");
+    link.setAttribute("rel", "canonical");
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
 
 /* ---------------- Animations ---------------- */
 const fadeUp = {
@@ -73,10 +97,8 @@ function AboutTopHero() {
   const linesTop = ["ABOUT BRAND-IGNITE"];
   const linesMain = ["WHERE BRANDS", "FIND THEIR EDGE"];
 
-  // ✅ requested edits here
   const linesSub = [
     "Brand-Ignite is the branding and marketing arm of The Business House, built to help businesses shape identity, sharpen perception, and accelerate growth.",
-    "Built to help businesses shape identity, sharpen perception, and accelerate growth.",
     "We partner with brands at defining moments — when direction matters more than noise.",
   ];
 
@@ -205,7 +227,7 @@ function CinematicTitle({ lines = ["Brands Are", "Business Assets"] }) {
   );
 }
 
-/* ---------------- Creative Lens (image ref) ---------------- */
+/* ---------------- Creative Lens ---------------- */
 function CreativeLensHeroSection() {
   const bg = new URL("../assets/img/Screenshot_2025-12-24_135559-removebg-preview.png", import.meta.url).href;
   const titleLines = ["Insight-Led.", "Not Trend-Led."];
@@ -227,8 +249,8 @@ function CreativeLensHeroSection() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/30" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/75" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(79, 18, 91, 0.18),transparent_55%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(34, 30, 42, 0.18),transparent_60%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(79,18,91,0.18),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(34,30,42,0.18),transparent_60%)]" />
           </div>
 
           <div className="relative p-7 md:p-10">
@@ -244,7 +266,9 @@ function CreativeLensHeroSection() {
                 <motion.div variants={foldContainer} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }} style={{ perspective: 1100 }} className="mt-4">
                   {titleLines.map((t) => (
                     <motion.div key={t} variants={foldLine} className="overflow-hidden">
-                      <h2 className="text-white text-[34px] sm:text-[44px] md:text-[52px] font-semibold leading-[0.92] tracking-tight">{t}</h2>
+                      <h2 className="text-white text-[34px] sm:text-[44px] md:text-[52px] font-semibold leading-[0.92] tracking-tight">
+                        {t}
+                      </h2>
                     </motion.div>
                   ))}
                 </motion.div>
@@ -300,7 +324,7 @@ function EcosystemVideoSection() {
             <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/15" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_35%,rgba(255,255,255,0.10),transparent_55%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_35%,rgba(52, 11, 102, 0.16),transparent_60%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_35%,rgba(52,11,102,0.16),transparent_60%)]" />
           </div>
 
           <div className="relative p-7 md:p-10">
@@ -347,7 +371,7 @@ function EcosystemVideoSection() {
   );
 }
 
-/* ---------------- FIXED: BrandsInMotionOrbit ---------------- */
+/* ---------------- Orbit ---------------- */
 function BrandsInMotionOrbit() {
   const earth = new URL("../assets/img/3d.png", import.meta.url).href;
 
@@ -362,17 +386,25 @@ function BrandsInMotionOrbit() {
   );
 
   const [active, setActive] = useState(0);
+  const [isHovering, setIsHovering] = useState(false);
+
+  // ✅ lock-on-click (desktop/tablet)
+  const [locked, setLocked] = useState(false);
+
+  // ✅ auto-rotate (pauses while hovering; stops if locked)
   useEffect(() => {
+    if (isHovering) return;
+    if (locked) return;
     const t = setInterval(() => setActive((p) => (p + 1) % points.length), 2400);
     return () => clearInterval(t);
-  }, [points.length]);
+  }, [points.length, isHovering, locked]);
 
   const gradientBar = {
     background:
       "linear-gradient(90deg, rgba(83, 17, 114, 1) 0%, rgba(94,53,177,1) 45%, rgba(0,78,146,1) 100%)",
   };
 
-  /* ✅ Orbit box measure */
+  // measure orbit box for desktop/tablet placement
   const orbitRef = useRef(null);
   const [box, setBox] = useState({ w: 720, h: 720 });
 
@@ -392,47 +424,48 @@ function BrandsInMotionOrbit() {
     return () => ro.disconnect();
   }, []);
 
+  // desktop original shifts
   const EARTH_SHIFT_X = -34;
   const EARTH_SHIFT_Y = -42;
 
-  const CARD_W = 260;
-  const CARD_H = 104;
+  // Responsive card sizes
+  const CARD_W_LG = 260;
+  const CARD_W_MD = 230;
 
-  const CARD_GAP = 34;
-  const CARDS_SHIFT_Y = -46;
-
+  // center + radius math
   const cx = box.w / 2;
   const cy = box.h / 2;
 
   const baseR = Math.min(box.w, box.h) * 0.48;
 
+  // desktop arc
   const startDeg = -78;
   const endDeg = 78;
 
   const positions = useMemo(() => {
     const n = points.length;
-
     const arcSpanRad = ((endDeg - startDeg) * Math.PI) / 180;
     const approxStepRad = n > 1 ? arcSpanRad / (n - 1) : 0;
 
-    const minRequired = CARD_H + CARD_GAP;
+    // keep cards separated better on medium screens
+    const minRequired = 98 + 28;
     const approxVerticalPerStep = baseR * Math.abs(Math.sin(approxStepRad));
-    const R = approxVerticalPerStep < minRequired ? baseR * 1.22 : baseR;
+    const R = approxVerticalPerStep < minRequired ? baseR * 1.2 : baseR;
+
+    // tiny shift to match your desktop look
+    const CARDS_SHIFT_Y = -46;
 
     return points.map((_, i) => {
       const t = n === 1 ? 0.5 : i / (n - 1);
       const deg = startDeg + (endDeg - startDeg) * t;
       const rad = (deg * Math.PI) / 180;
 
-      const x = cx + Math.cos(rad) * R;
+      const x = cx + Math.cos(rad) * R - 24; // move cards left
       const y = cy + Math.sin(rad) * R + CARDS_SHIFT_Y;
 
       return { leftPx: x, topPx: y };
     });
-  }, [points, cx, cy, baseR, CARD_H, CARD_GAP, startDeg, endDeg, CARDS_SHIFT_Y]);
-
-  const EARTH_W = "clamp(320px, 26vw, 360px)";
-  const EARTH_H = "clamp(320px, 26vw, 360px)";
+  }, [points, cx, cy, baseR, startDeg, endDeg]);
 
   const titleWords = ["BRANDS", "IN", "MOTION"];
   const wordWrap = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } } };
@@ -440,6 +473,8 @@ function BrandsInMotionOrbit() {
     hidden: { opacity: 0, y: 14, filter: "blur(6px)" },
     show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
   };
+
+  const ACTIVE_BG = "linear-gradient(135deg, rgba(62,11,94,1) 0%, rgba(83,17,114,1) 40%, rgba(94,53,177,1) 100%)";
 
   return (
     <section className="relative w-full overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50 py-14 md:py-18">
@@ -452,6 +487,7 @@ function BrandsInMotionOrbit() {
 
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
+          {/* LEFT COPY */}
           <div className="lg:col-span-5">
             <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="inline-flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-slate-900/70" />
@@ -488,17 +524,108 @@ function BrandsInMotionOrbit() {
                 </span>
               ))}
             </motion.div>
+
+            {/* ✅ Mobile: active detail card */}
+            <div className="mt-7 md:hidden">
+              <div className="rounded-3xl border border-slate-200 bg-white/90 p-5">
+                <p className="text-[12px] font-extrabold tracking-wide text-slate-900">{points[active].title}</p>
+                <p className="mt-2 text-[13px] leading-6 text-slate-600">{points[active].sub}</p>
+                <div className="mt-4 h-[2px] w-24 rounded-full" style={gradientBar} />
+              </div>
+            </div>
           </div>
 
+          {/* RIGHT VISUAL */}
           <div className="lg:col-span-7">
             <div className="flex justify-center">
-              <div ref={orbitRef} className="relative aspect-square w-full max-w-[720px]" style={{ overflow: "visible" }}>
-                <div className="absolute inset-0 rounded-full border border-slate-500/55" />
-                <div className="absolute inset-[8%] rounded-full border border-slate-500/48" />
-                <div className="absolute inset-[18%] rounded-full border border-slate-500/40" />
-                <div className="absolute inset-[28%] rounded-full border border-slate-500/32" />
+              {/* MOBILE (<md) */}
+              <div className="w-full md:hidden">
+                <div className="relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-[34px] border border-slate-200 bg-white">
+                  <div className="absolute inset-0 z-[1] pointer-events-none">
+                    <div className="absolute inset-[6%] rounded-full border border-slate-500/35" />
+                    <div className="absolute inset-[16%] rounded-full border border-slate-500/28" />
+                    <div className="absolute inset-[26%] rounded-full border border-slate-500/22" />
+                    <div className="absolute inset-[36%] rounded-full border border-slate-500/18" />
+                  </div>
 
-                <div className="absolute inset-0 z-[50] flex items-center justify-center pointer-events-none">
+                  <div className="absolute inset-0 z-[10] flex items-center justify-center pointer-events-none">
+                    <motion.div
+                      animate={{ rotateY: 360, y: [0, -5, 0] }}
+                      transition={{
+                        rotateY: { duration: 18, repeat: Infinity, ease: "linear" },
+                        y: { duration: 5.6, repeat: Infinity, ease: "easeInOut" },
+                      }}
+                    >
+                      <div className="absolute inset-[-70px] rounded-full bg-[radial-gradient(circle,rgba(89,17,122,0.14),transparent_60%)] blur-2xl" />
+                      <div className="absolute inset-[-90px] rounded-full bg-[radial-gradient(circle,rgba(94,53,177,0.12),transparent_62%)] blur-3xl" />
+                      <img
+                        src={earth}
+                        alt="3D"
+                        draggable={false}
+                        className="relative z-[20] select-none object-contain"
+                        style={{
+                          width: "clamp(240px, 62vw, 320px)",
+                          height: "clamp(240px, 62vw, 320px)",
+                          filter: "drop-shadow(0 28px 80px rgba(2,6,23,0.18))",
+                        }}
+                      />
+                    </motion.div>
+                  </div>
+
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-[linear-gradient(180deg,rgba(255,255,255,0.0),rgba(255,255,255,1))]" />
+                </div>
+
+                <div className="mt-4 flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  {points.map((p, i) => {
+                    const isActive = i === active;
+                    return (
+                      <button
+                        key={p.title}
+                        type="button"
+                        onClick={() => {
+                          setActive(i);
+                          setLocked(true);
+                        }}
+                        className="shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-all"
+                        style={{
+                          background: isActive ? "rgba(94,53,177,0.10)" : "rgba(255,255,255,0.9)",
+                          borderColor: isActive ? "rgba(94,53,177,0.35)" : "rgba(148,163,184,0.45)",
+                          color: isActive ? "rgb(30 27 75)" : "rgb(51 65 85)",
+                        }}
+                      >
+                        {p.title}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                  Tap a pill to highlight (locks selection)
+                  <button
+                    type="button"
+                    className="ml-auto rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600"
+                    onClick={() => setLocked(false)}
+                  >
+                    Auto
+                  </button>
+                </div>
+              </div>
+
+              {/* TABLET+ (md and up) */}
+              <div
+                ref={orbitRef}
+                className="relative hidden md:block aspect-square w-full max-w-[720px]"
+                style={{ overflow: "visible" }}
+              >
+                <div className="absolute inset-0 z-[1] pointer-events-none">
+                  <div className="absolute inset-0 rounded-full border border-slate-500/55" />
+                  <div className="absolute inset-[8%] rounded-full border border-slate-500/48" />
+                  <div className="absolute inset-[18%] rounded-full border border-slate-500/40" />
+                  <div className="absolute inset-[28%] rounded-full border border-slate-500/32" />
+                </div>
+
+                <div className="absolute inset-0 z-[10] flex items-center justify-center pointer-events-none">
                   <motion.div
                     style={{
                       transform: `translate(${EARTH_SHIFT_X}px, ${EARTH_SHIFT_Y}px)`,
@@ -510,17 +637,17 @@ function BrandsInMotionOrbit() {
                       y: { duration: 5.6, repeat: Infinity, ease: "easeInOut" },
                     }}
                   >
-                    <div className="absolute inset-[-70px] rounded-full bg-[radial-gradient(circle,rgba(89, 17, 122, 0.14),transparent_60%)] blur-2xl" />
+                    <div className="absolute inset-[-70px] rounded-full bg-[radial-gradient(circle,rgba(89,17,122,0.14),transparent_60%)] blur-2xl" />
                     <div className="absolute inset-[-90px] rounded-full bg-[radial-gradient(circle,rgba(94,53,177,0.12),transparent_62%)] blur-3xl" />
 
                     <img
                       src={earth}
                       alt="3D"
                       draggable={false}
-                      className="relative z-[60] select-none object-contain"
+                      className="relative z-[20] select-none object-contain"
                       style={{
-                        width: "clamp(320px, 26vw, 360px)",
-                        height: "clamp(320px, 26vw, 360px)",
+                        width: "clamp(300px, 22vw, 360px)",
+                        height: "clamp(300px, 22vw, 360px)",
                         filter: "drop-shadow(0 32px 90px rgba(2,6,23,0.22))",
                       }}
                     />
@@ -529,47 +656,88 @@ function BrandsInMotionOrbit() {
 
                 {points.map((p, i) => {
                   const isActive = i === active;
+                  const cardW = box.w < 640 ? CARD_W_MD : CARD_W_LG;
 
                   return (
                     <motion.div
                       key={p.title}
-                      className="absolute z-[6]"
+                      className="absolute z-[30]"
                       style={{
                         left: `${positions[i]?.leftPx || 0}px`,
                         top: `${positions[i]?.topPx || 0}px`,
                         transform: "translate(-50%, -50%)",
-                        width: `${CARD_W}px`,
-                        pointerEvents: "none",
+                        width: `${cardW}px`,
+                        cursor: "pointer",
                       }}
                       initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
                       animate={{
                         opacity: 1,
                         y: 0,
                         filter: "blur(0px)",
-                        scale: isActive ? 1.06 : 1,
+                        scale: isActive ? 1.07 : 1,
                       }}
                       transition={{
                         opacity: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
                         y: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
                         scale: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
                       }}
+                      onMouseEnter={() => {
+                        setIsHovering(true);
+                        setActive(i);
+                      }}
+                      onMouseLeave={() => setIsHovering(false)}
+                      onClick={() => {
+                        setActive(i);
+                        setLocked(true);
+                      }}
+                      whileHover={{ y: -7, scale: 1.08 }}
+                      whileTap={{ scale: 1.03 }}
+                      role="button"
+                      tabIndex={0}
+                      onFocus={() => {
+                        setIsHovering(true);
+                        setActive(i);
+                      }}
+                      onBlur={() => setIsHovering(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          setActive(i);
+                          setLocked(true);
+                        }
+                      }}
                     >
                       <div
-                        className="rounded-2xl border bg-white/92 px-5 py-4 backdrop-blur"
+                        className="rounded-2xl border px-5 py-4 backdrop-blur transition-all duration-300"
                         style={{
-                          borderColor: isActive ? "rgba(94,53,177,0.60)" : "rgba(148,163,184,0.45)",
-                          boxShadow: isActive
-                            ? "0 26px 80px rgba(2,6,23,0.16), 0 0 0 1px rgba(94,53,177,0.26) inset"
-                            : "0 18px 55px rgba(2,6,23,0.12), 0 0 0 1px rgba(148,163,184,0.22) inset",
+                          background: isActive ? ACTIVE_BG : "rgba(255,255,255,0.95)",
+                          borderColor: isActive ? "rgba(94,53,177,0.9)" : "rgba(148,163,184,0.45)",
                         }}
                       >
-                        <p className="text-[13px] font-extrabold leading-5 text-slate-900">{p.title}</p>
-                        <p className="mt-2 text-[12px] leading-5 text-slate-600">{p.sub}</p>
+                        <p
+                          className={`${isActive ? "text-white" : "text-slate-900"} text-[13px] font-extrabold leading-5 transition-all duration-300`}
+                          style={{
+                            display: "-webkit-box",
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden",
+                            WebkitLineClamp: box.w < 640 ? 2 : 1,
+                          }}
+                        >
+                          {p.title}
+                        </p>
+
+                        <p className="mt-2 text-[12px] leading-5" style={{ color: isActive ? "rgba(255,255,255,0.72)" : "rgb(71 85 105)" }}>
+                          {p.sub}
+                        </p>
 
                         <motion.div
                           className="mt-3 h-[2px] w-16 rounded-full"
-                          style={gradientBar}
-                          animate={{ opacity: isActive ? 0.95 : 0.35, width: isActive ? 92 : 64 }}
+                          style={{
+                            ...(isActive ? { background: "rgba(255,255,255,0.85)" } : gradientBar),
+                          }}
+                          animate={{
+                            opacity: isActive ? 0.95 : 0.4,
+                            width: isActive ? 92 : 64,
+                          }}
                           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                         />
                       </div>
@@ -581,12 +749,43 @@ function BrandsInMotionOrbit() {
           </div>
         </div>
       </div>
+
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      `}</style>
     </section>
   );
 }
 
 /* ---------------- PAGE ---------------- */
 export default function BrandIgniteAbout() {
+  // ✅ SEO for About page (React 19 safe, no helmet)
+  useEffect(() => {
+    const title = "About Brand-Ignite | Branding, Marketing & Growth Partners";
+    const desc =
+      "Brand-Ignite is the branding and marketing arm of The Business House. We help businesses shape identity, sharpen perception, and accelerate growth with insight-led strategy and disciplined creative.";
+    const url = "https://brand-ignite.com/about";
+
+    document.title = title;
+
+    setMetaTag("name", "description", desc);
+
+    // Open Graph
+    setMetaTag("property", "og:title", title);
+    setMetaTag("property", "og:description", desc);
+    setMetaTag("property", "og:type", "website");
+    setMetaTag("property", "og:url", url);
+
+    // Twitter
+    setMetaTag("name", "twitter:card", "summary_large_image");
+    setMetaTag("name", "twitter:title", title);
+    setMetaTag("name", "twitter:description", desc);
+
+    // Canonical
+    setCanonical(url);
+  }, []);
+
   const imgs = {
     strategy: "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1600&q=80",
     growth: "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1600&q=80",
@@ -608,8 +807,25 @@ export default function BrandIgniteAbout() {
           <div className="grid gap-8 md:grid-cols-2 md:gap-12">
             <div>
               <CinematicTitle lines={["Brands Are", "Business Assets"]} />
-              <motion.p variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="mt-6 text-[15px] leading-7 text-slate-600">
-                According to us, a brand isn’t a logo or a campaign. It is how a business is  chosen, remembered, and trusted — long after the first interaction.
+
+              <motion.p
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.35 }}
+                className="mt-6 text-[15px] leading-7 text-slate-600"
+              >
+                According to us, a brand is not just a logo or a campaign. It is how a business is chosen,
+                remembered, and trusted — long after the first interaction.
+              </motion.p>
+
+              <motion.p
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.35 }}
+                className="mt-3 text-[15px] leading-7 text-slate-600"
+              >
                 We initiate the point where strategy meets storytelling, ensuring every brand earns its place.
               </motion.p>
             </div>
@@ -622,8 +838,8 @@ export default function BrandIgniteAbout() {
                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-white/80 via-white/10 to-transparent" />
                 <div className="absolute left-5 bottom-5">
                   <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm">
-                    <p className="text-sm font-semibold">Strategy meets storytelling</p>
-                    <p className="text-sm text-slate-600">Every move earns its place</p>
+                    <p className="text-sm font-semibold">Spark your brand's story with Ignite!</p>
+                    <p className="text-sm text-slate-600">Elevate your brand with Ignite—where ideas take flight!</p>
                   </div>
                 </div>
               </div>
@@ -673,7 +889,7 @@ export default function BrandIgniteAbout() {
               },
               {
                 title: "Momentum, not noise",
-                desc: "Strong brands move deliberately — then win repeatedly.",
+                desc: "Successful brands act with intention and purpose, leading to consistent victories.",
                 img: "https://images.unsplash.com/photo-1553484771-371a605b060b?auto=format&fit=crop&w=1600&q=80",
               },
             ].map((card, i) => (
@@ -702,52 +918,6 @@ export default function BrandIgniteAbout() {
       <CreativeLensHeroSection />
       <EcosystemVideoSection />
       <BrandsInMotionOrbit />
-
-      <footer className="relative pb-16">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <div className="rounded-3xl border border-slate-200 bg-white/80 shadow-sm overflow-hidden">
-            <div className="grid gap-8 md:grid-cols-12 p-7 md:p-10">
-              <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="md:col-span-7">
-                <div className="inline-flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-slate-900/70" />
-<p className="text-xs font-semibold tracking-widest text-slate-600 uppercase">
-  The Brand-Ignite Standard
-</p>
-                </div>
-
-                <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">No Hype. Only Impact.</h2>
-
-                <div className="mt-4 space-y-2 text-[15px] leading-7 text-slate-600">
-                  <p>We bring clarity where there’s confusion.</p>
-                  <p>Focus where there’s fragmentation.</p>
-                  <p>Consistency where brands tend to drift.</p>
-                  <p className="pt-2">Because strong brands aren’t built loudly — they’re built deliberately.</p>
-                </div>
-              </motion.div>
-
-              <motion.div variants={slideR} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} className="md:col-span-5">
-                <div className="relative h-full min-h-[220px] rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                  <img
-                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&q=80"
-                    alt="Team collaboration"
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/25 to-transparent" />
-                  <div className="absolute left-6 bottom-6 right-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm">
-                      <p className="text-sm font-semibold text-slate-900">Deliberate brand-building</p>
-                      <p className="mt-1 text-sm text-slate-600">Clarity → Focus → Consistency</p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-
-          <div className="mt-8 text-center text-xs text-slate-500">Brand-Ignite • The Business House</div>
-        </div>
-      </footer>
 
       <Footer />
     </div>

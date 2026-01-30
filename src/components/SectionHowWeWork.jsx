@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import Container from "./Container";
-import deskImg from "../assets/img/smiley-man-work-holding-laptop-posing.jpg";
+import deskImg from "../assets/img/Screenshot 2026-01-02 141310.png";
 
 export default function SectionHowWeWork() {
   const sectionRef = useRef(null);
@@ -25,13 +25,13 @@ export default function SectionHowWeWork() {
 
       // IMAGE: comes in early
       const imgP = clamp(progress / 0.55, 0, 1);
-      const imgY = 70 - imgP * 90;       // 70 → -20
+      const imgY = 70 - imgP * 90; // 70 → -20
       const imgO = imgP;
-      const imgS = 0.96 + imgP * 0.06;   // 0.96 → 1.02
+      const imgS = 0.96 + imgP * 0.06; // 0.96 → 1.02
 
       // TEXT: starts after image is mostly in
       const txtP = clamp((progress - 0.35) / 0.55, 0, 1);
-      const txtY = 26 - txtP * 26;       // 26 → 0
+      const txtY = 26 - txtP * 26; // 26 → 0
       const txtO = txtP;
 
       // write to CSS vars (no React rerenders)
@@ -80,18 +80,21 @@ export default function SectionHowWeWork() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-20 -mt-16 overflow-visible bg-transparent font-mont"
+      className="
+        relative z-20 bg-transparent font-mont
+        -mt-6 sm:-mt-24   /* ✅ bring section up a bit */
+        overflow-visible
+      "
       style={{ transform: "translateZ(0)" }}
     >
-      {/* hides seam */}
-
       {/* haze */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-40 top-12 h-[520px] w-[520px] rounded-full bg-brand-violet/10 blur-[160px]" />
         <div className="absolute right-[-240px] top-[-140px] h-[520px] w-[520px] rounded-full bg-brand-magenta/10 blur-[190px]" />
       </div>
 
-      <Container className="relative py-20 sm:py-24">
+      {/* ✅ Reduced TOP padding so the whole section shifts UP */}
+      <Container className="relative pt-12 pb-20 sm:pt-16 sm:pb-24">
         <div className="relative">
           {/* LEFT IMAGE */}
           <div

@@ -115,7 +115,7 @@ export default function Navbar() {
               {solutionsOpen && (
                 <div className={ddPanelClass}>
                   <div className="p-3">
-                    {["healthcare", "it", "manufacturing"].map((i) => (
+{["healthcare"].map((i) => (
                       <NavLink
                         key={i}
                         to={`/industries/${i}`}
@@ -170,7 +170,7 @@ export default function Navbar() {
 
               {mobileSolutionsOpen && (
                 <div className="ml-3">
-                  {["healthcare", "it", "manufacturing"].map((i) => (
+{["healthcare"].map((i) => (
                     <NavLink
                       key={i}
                       to={`/industries/${i}`}

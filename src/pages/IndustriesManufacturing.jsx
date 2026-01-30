@@ -1,445 +1,528 @@
-// src/pages/IndustriesManufacturing.jsx
-import { NavLink } from "react-router-dom";
-import { motion } from "framer-motion";
-import Container from "../components/Container";
-import Footer from "../components/Footer";
+import React, { useMemo, useRef } from "react";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 
-/* -----------------------------------------
-   Shared motion presets (consistent)
------------------------------------------- */
-const ease = [0.2, 0.8, 0.2, 1];
+// ✅ Update these imports to your actual filenames
+import refHero from "../assets/img/281.jpg";
+import refCards from "../assets/img/3d.png";
+import refBanner from "../assets/img/central.png";
 
-const fadeUp = {
-  initial: { opacity: 0, y: 28, scale: 0.98 },
-  whileInView: { opacity: 1, y: 0, scale: 1 },
-  viewport: { once: true, margin: "-120px" },
-  transition: { duration: 0.9, ease },
-};
+const cx = (...classes) => classes.filter(Boolean).join(" ");
 
-const fadeLeft = {
-  initial: { opacity: 0, x: -28 },
-  whileInView: { opacity: 1, x: 0 },
-  viewport: { once: true, margin: "-120px" },
-  transition: { duration: 0.9, ease },
-};
-
-const fadeRight = {
-  initial: { opacity: 0, x: 28 },
-  whileInView: { opacity: 1, x: 0 },
-  viewport: { once: true, margin: "-120px" },
-  transition: { duration: 0.9, ease },
-};
-
-/* -----------------------------------------
-   HERO
------------------------------------------- */
-function ManufacturingHero() {
-  return (
-    <section className="relative min-h-[120vh] bg-black text-white overflow-hidden">
-      {/* glow */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 top-20 h-[520px] w-[520px] rounded-full bg-brand-violet blur-[140px]" />
-        <div className="absolute right-[-260px] top-[-120px] h-[560px] w-[560px] rounded-full bg-brand-magenta blur-[160px]" />
-        <div className="absolute left-[35%] top-[60%] h-[520px] w-[520px] rounded-full bg-brand-navy blur-[160px]" />
-      </div>
-
-      {/* angled shape */}
-      <div
-        className="pointer-events-none absolute left-[-10%] top-[42%] z-0 h-[520px] w-[860px] -translate-y-1/2 rotate-[-12deg] rounded-[52px] opacity-90"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(0,78,146,0.95) 0%, rgba(94,53,177,0.70) 45%, rgba(194,24,139,0.85) 100%)",
-          clipPath: "polygon(0% 65%, 72% 12%, 100% 34%, 26% 88%)",
-        }}
-      />
-
-      <Container className="relative z-10 pt-28 pb-32">
-        <motion.div {...fadeUp}>
-          <div className="text-xs tracking-[0.32em] text-white/60 mb-6">
-            INDUSTRY — MANUFACTURING
-          </div>
-
-          <h1 className="text-[48px] sm:text-[88px] lg:text-[120px] font-extrabold leading-[0.95]">
-            Manufacturing
-            <br />
-            Brands Don’t Win
-            <br />
-            on{" "}
-            <span className="bg-gradient-to-r from-brand-navy via-brand-violet to-brand-magenta bg-clip-text text-transparent">
-              Claims.
-            </span>
-          </h1>
-
-          <p className="mt-8 max-w-2xl text-lg text-white/70 leading-8">
-            They win on credibility. We help manufacturing companies translate
-            engineering strength and process excellence into brands buyers trust
-            before they negotiate.
-          </p>
-
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <NavLink
-              to="/contact"
-              className="rounded-2xl bg-white px-7 py-3 text-sm font-bold text-black hover:opacity-90"
-            >
-              Start a Conversation
-            </NavLink>
-            <NavLink
-              to="/solutions"
-              className="rounded-2xl border border-white/20 bg-white/0 px-7 py-3 text-sm font-bold text-white hover:bg-white/10"
-            >
-              Our Approach
-            </NavLink>
-          </div>
-
-          <div className="mt-10 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              { t: "Trust-first", s: "Credibility led" },
-              { t: "Proof-led", s: "Signals buyers need" },
-              { t: "Long-term", s: "Compounding reputation" },
-            ].map((x) => (
-              <div
-                key={x.t}
-                className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur"
-              >
-                <div className="text-sm font-semibold">{x.t}</div>
-                <div className="mt-1 text-xs text-white/65">{x.s}</div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </Container>
-    </section>
-  );
+function useSectionMotion(options = { amount: 0.25 }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: options.amount });
+  return { ref, inView };
 }
 
-/* -----------------------------------------
-   PROBLEM SECTION
------------------------------------------- */
-function ManufacturingProblem() {
+const FadeUp = ({ children, delay = 0, className = "" }) => {
+  const { ref, inView } = useSectionMotion({ amount: 0.25 });
   return (
-    <section className="relative bg-white py-28 overflow-hidden">
-      {/* subtle haze */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 top-16 h-[520px] w-[520px] rounded-full bg-brand-violet/10 blur-[170px]" />
-        <div className="absolute right-[-260px] top-[-160px] h-[560px] w-[560px] rounded-full bg-brand-magenta/10 blur-[200px]" />
-      </div>
+    <motion.div
+      ref={ref}
+      className={className}
+      initial={{ opacity: 0, y: 22, filter: "blur(6px)" }}
+      animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay }}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
-      <Container className="relative">
-        <div className="grid lg:grid-cols-12 gap-14 items-start">
-          <motion.div {...fadeLeft} className="lg:col-span-5">
-            <div className="text-xs tracking-[0.28em] text-slate-500">
-              THE REAL PROBLEM
-            </div>
-            <h2 className="mt-6 text-4xl sm:text-5xl font-extrabold leading-tight">
-              Strong capability.
-              <br />
-              <span className="bg-gradient-to-r from-brand-navy via-brand-violet to-brand-magenta bg-clip-text text-transparent">
-                Weak perception.
-              </span>
-            </h2>
-          </motion.div>
+const Stat = ({ label, value }) => (
+  <div className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-sm backdrop-blur">
+    <div className="text-sm text-black/60">{label}</div>
+    <div className="mt-2 text-2xl font-semibold tracking-tight">{value}</div>
+  </div>
+);
 
+const Pill = ({ title, desc }) => (
+  <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
+    <div className="text-lg font-semibold tracking-tight">{title}</div>
+    <p className="mt-2 text-sm leading-relaxed text-black/65">{desc}</p>
+  </div>
+);
+
+const Step = ({ k, title, desc }) => (
+  <div className="relative rounded-2xl border border-white/10 bg-white/5 p-6">
+    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+      Step {k}
+    </div>
+    <div className="mt-2 text-lg font-semibold tracking-tight text-white">{title}</div>
+    <p className="mt-2 text-sm leading-relaxed text-white/70">{desc}</p>
+  </div>
+);
+
+export default function BrandIgniteManufacturing() {
+  // Hero parallax
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const yImg = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const yGlow = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const heroFade = useTransform(scrollYProgress, [0, 0.8], [1, 0.15]);
+
+  
+
+  return (
+    <div className="min-h-screen bg-[#fbfbfd] text-black">
+      {/* Top nav */}
+      
+
+      {/* HERO (light background + bold type + purple/blue accents) */}
+      <section ref={heroRef} className="relative overflow-hidden">
+        {/* soft gradient background (not dark) */}
+        <div className="absolute inset-0">
+          <div className="absolute -top-24 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full blur-3xl opacity-30"
+               style={{ background: "radial-gradient(circle at 30% 30%, #7c3aed, transparent 60%)" }} />
           <motion.div
-            {...fadeRight}
-            className="lg:col-span-7 space-y-5 text-lg text-slate-600 leading-8"
+            style={{ y: yGlow }}
+            className="absolute -bottom-44 right-[-120px] h-[520px] w-[520px] rounded-full blur-3xl opacity-25"
           >
-            <p>
-              Most manufacturing companies struggle not because of capability —
-              but because their value is invisible to the market.
-            </p>
-            <p>
-              Buyers don’t doubt what you do. They hesitate to trust who you are —
-              especially when risk, timelines, and scale are involved.
-            </p>
+            <div
+              className="h-full w-full rounded-full"
+              style={{ background: "radial-gradient(circle at 30% 30%, #2563eb, transparent 60%)" }}
+            />
+          </motion.div>
+          <div className="absolute inset-0 bg-gradient-to-b from-white via-[#fbfbfd] to-white" />
+        </div>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {[
-                "Visibility without conversion",
-                "Long sales cycles with price-led negotiations",
-                "Generic messaging beyond “quality”",
-                "Outdated websites and inconsistent presence",
-              ].map((item) => (
-                <div
-                  key={item}
-                  className="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
-                >
-                  <div className="text-sm font-semibold text-slate-900">
-                    {item}
-                  </div>
+        <motion.div style={{ opacity: heroFade }} className="relative mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            <div>
+              <FadeUp>
+                <div className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-2 text-xs font-semibold text-black/70 backdrop-blur">
+                  <span className="h-2 w-2 rounded-full bg-[#7c3aed]" />
+                  Manufacturing-first brand + demand engine
                 </div>
+              </FadeUp>
+
+              <FadeUp delay={0.08}>
+                <h1 className="mt-6 text-4xl font-semibold tracking-tight md:text-6xl leading-[1.05]">
+                  Make your manufacturing brand{" "}
+                  <span className="bg-gradient-to-r from-[#7c3aed] to-[#2563eb] bg-clip-text text-transparent">
+                    impossible to ignore.
+                  </span>
+                </h1>
+              </FadeUp>
+
+              <FadeUp delay={0.14}>
+                <p className="mt-5 text-base leading-relaxed text-black/65 md:text-lg">
+                  Brand-Ignite helps manufacturers turn capabilities into clear positioning,
+                  build credibility, and generate qualified enquiries—without sounding generic or “agency-ish”.
+                </p>
+              </FadeUp>
+
+              <FadeUp delay={0.2}>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <a
+                    href="#contact"
+                    className="rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:opacity-90 transition"
+                  >
+                    Book a 30-min Discovery
+                  </a>
+                  <a
+                    href="#results"
+                    className="rounded-full border border-black/15 bg-white px-6 py-3 text-sm font-semibold text-black hover:bg-black/5 transition"
+                  >
+                    See outcomes
+                  </a>
+                </div>
+              </FadeUp>
+
+              <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
+                <Stat label="Positioning clarity" value="2–3 weeks" />
+                <Stat label="Sales enablement kit" value="10 assets" />
+                <Stat label="Inbound lift target" value="↑ 25–60%" />
+              </div>
+            </div>
+
+            {/* Hero mock */}
+            <motion.div style={{ y: yImg }} className="relative">
+              <div className="absolute -inset-6 rounded-[28px] bg-gradient-to-br from-[#7c3aed]/20 via-transparent to-[#2563eb]/20 blur-2xl" />
+              <div className="relative overflow-hidden rounded-[28px] border border-black/10 bg-white shadow-xl">
+                <img
+                  src={refHero}
+                  alt="Reference hero layout"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              {/* floating chips */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.35, duration: 0.8 }}
+                className="absolute -bottom-6 left-6 rounded-2xl border border-black/10 bg-white/80 px-4 py-3 shadow-sm backdrop-blur"
+              >
+                <div className="text-xs font-semibold text-black/70">For B2B Manufacturing</div>
+                <div className="mt-1 text-sm text-black/60">
+                  Auto • Industrial • Pharma • Precision • OEM
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* WHY (light, clean) */}
+      <section id="why" className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+        <div className="grid gap-10 md:grid-cols-2 md:items-center">
+          <div>
+            <FadeUp>
+              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                Manufacturing brands don’t need “more marketing.”
+              </h2>
+            </FadeUp>
+            <FadeUp delay={0.08}>
+              <p className="mt-4 text-base leading-relaxed text-black/65">
+                They need **clear differentiation**, **buyer trust**, and **sales-ready proof**.
+                We translate complex capabilities—processes, tolerances, certifications, capacity—
+                into messaging buyers actually understand and act on.
+              </p>
+            </FadeUp>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <Pill
+                title="Positioning that sticks"
+                desc="Define your category, your edge, and your ‘why you’—so every asset sounds consistent and credible."
+              />
+              <Pill
+                title="Credibility at scale"
+                desc="Turn certifications, QA, and case evidence into trust-building storytelling across web + decks."
+              />
+              <Pill
+                title="Sales enablement"
+                desc="Quoting is faster when your buyers understand value—capabilities, outcomes, and proof are ready."
+              />
+              <Pill
+                title="Demand that’s qualified"
+                desc="Attract decision-makers with content + campaigns built around real buying triggers."
+              />
+            </div>
+          </div>
+
+          <FadeUp className="relative">
+            <div className="rounded-[28px] border border-black/10 bg-white p-4 shadow-sm">
+              <img src={refBanner} alt="Reference banner typography" className="w-full rounded-2xl object-cover" />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {["ISO/CE credibility", "OEM-ready story", "Capability → Value", "Procurement-friendly messaging", "Plant-to-boardroom narrative"].map(
+                (t) => (
+                  <span
+                    key={t}
+                    className="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-semibold text-black/60"
+                  >
+                    {t}
+                  </span>
+                )
+              )}
+            </div>
+          </FadeUp>
+        </div>
+      </section>
+
+      {/* OFFERINGS (dark, but only this section) */}
+      <section
+        id="offerings"
+        className="relative overflow-hidden bg-[#070411] text-white"
+      >
+        <div className="absolute inset-0">
+          <div
+            className="absolute -top-48 left-[-120px] h-[520px] w-[520px] rounded-full blur-3xl opacity-35"
+            style={{ background: "radial-gradient(circle at 30% 30%, #7c3aed, transparent 60%)" }}
+          />
+          <div
+            className="absolute -bottom-48 right-[-120px] h-[520px] w-[520px] rounded-full blur-3xl opacity-30"
+            style={{ background: "radial-gradient(circle at 30% 30%, #2563eb, transparent 60%)" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/25 to-black/0" />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-20">
+          <FadeUp>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/70">
+              OFFERINGS
+              <span className="h-1 w-10 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#2563eb]" />
+              built for manufacturing sales cycles
+            </div>
+          </FadeUp>
+
+          <div className="mt-6 grid gap-10 md:grid-cols-2 md:items-center">
+            <div>
+              <FadeUp delay={0.08}>
+                <h2 className="text-3xl font-semibold tracking-tight md:text-4xl leading-tight">
+                  A brand system + a demand engine.
+                  <span className="block text-white/70">
+                    Practical assets, not fluffy theory.
+                  </span>
+                </h2>
+              </FadeUp>
+
+              <div className="mt-8 grid gap-4">
+                {[
+                  {
+                    title: "1) Brand & Positioning Sprint",
+                    desc: "ICP + buyer triggers + differentiation + messaging architecture + proof map (certs, QA, outcomes).",
+                  },
+                  {
+                    title: "2) Manufacturing Website Refresh",
+                    desc: "Capability pages that sell, RFQ flows that convert, case-study storytelling, and credibility modules.",
+                  },
+                  {
+                    title: "3) Sales Enablement Kit",
+                    desc: "Company deck, product one-pagers, capability sheet, RFQ response templates, and plant profile.",
+                  },
+                  {
+                    title: "4) Lead Gen & Partnerships",
+                    desc: "LinkedIn + email + landing pages + remarketing that targets procurement, engineering, and founders.",
+                  },
+                ].map((o, i) => (
+                  <FadeUp key={o.title} delay={0.12 + i * 0.06}>
+                    <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+                      <div className="text-lg font-semibold">{o.title}</div>
+                      <p className="mt-2 text-sm leading-relaxed text-white/70">{o.desc}</p>
+                    </div>
+                  </FadeUp>
+                ))}
+              </div>
+            </div>
+
+            <FadeUp className="relative">
+              <div className="absolute -inset-6 rounded-[28px] bg-gradient-to-br from-[#7c3aed]/25 via-transparent to-[#2563eb]/25 blur-2xl" />
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/5 shadow-2xl">
+                <img src={refCards} alt="Reference cards layout" className="w-full object-cover" />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+                    Deliverables
+                  </div>
+                  <div className="mt-2 text-sm text-white/80">Decks • Web • Case Studies • RFQ • Campaigns</div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+                    Focus
+                  </div>
+                  <div className="mt-2 text-sm text-white/80">Clarity • Credibility • Conversions</div>
+                </div>
+              </div>
+            </FadeUp>
+          </div>
+        </div>
+      </section>
+
+      {/* PROCESS (light again) */}
+      <section id="process" className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+        <div className="grid gap-10 md:grid-cols-2 md:items-start">
+          <div>
+            <FadeUp>
+              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                The 4-phase build that manufacturing teams actually like.
+              </h2>
+            </FadeUp>
+            <FadeUp delay={0.08}>
+              <p className="mt-4 text-base leading-relaxed text-black/65">
+                Fast discovery, sharp messaging, assets that ship, and a demand loop that keeps learning.
+                You’ll see outputs every week—no “big reveal” surprises.
+              </p>
+            </FadeUp>
+
+            <div className="mt-8 grid gap-4">
+              {[
+                ["Week 1", "Discovery & Proof Mining", "Interviews, ICP, buyer triggers, capability inventory, proof collection (certs, QA, outcomes)."],
+                ["Week 2", "Positioning & Messaging", "Category narrative, value pillars, differentiators, objection handling, and brand voice guidelines."],
+                ["Week 3", "Build & Enablement", "Website sections, decks, one-pagers, case-study templates, RFQ response structure."],
+                ["Week 4+", "Launch & Demand Loop", "Campaigns, landing pages, tracking, iteration on what converts best."],
+              ].map(([w, t, d], i) => (
+                <FadeUp key={t} delay={0.12 + i * 0.06}>
+                  <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
+                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-black/50">{w}</div>
+                    <div className="mt-2 text-lg font-semibold tracking-tight">{t}</div>
+                    <p className="mt-2 text-sm leading-relaxed text-black/65">{d}</p>
+                  </div>
+                </FadeUp>
               ))}
             </div>
-
-            <p className="pt-2">
-              In today’s market, capability alone doesn’t win contracts.
-              <span className="font-semibold text-slate-900">
-                {" "}
-                Credibility, clarity, and consistency
-              </span>{" "}
-              do.
-            </p>
-          </motion.div>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-/* -----------------------------------------
-   APPROACH / TRUST SYSTEM
------------------------------------------- */
-function ManufacturingTrustSystem() {
-  return (
-    <section className="relative py-32 bg-slate-50 overflow-hidden">
-      {/* boutique wash */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(1100px_circle_at_22%_12%,rgba(0,78,146,0.10),transparent_60%),radial-gradient(900px_circle_at_82%_20%,rgba(194,24,139,0.10),transparent_60%),radial-gradient(900px_circle_at_50%_88%,rgba(0,127,95,0.10),transparent_60%)]" />
-        <div className="absolute inset-x-0 top-0 h-[65%] bg-gradient-to-b from-white/85 via-slate-50 to-transparent" />
-      </div>
-
-      <Container className="relative">
-        <motion.div {...fadeUp} className="text-center max-w-4xl mx-auto">
-          <div className="text-xs tracking-[0.32em] text-slate-500">
-            OUR APPROACH
           </div>
 
-          <h2 className="mt-6 text-5xl sm:text-6xl font-extrabold leading-tight">
-            Trust is not marketing.
-            <br />
-            <span className="bg-gradient-to-r from-brand-navy via-brand-violet to-brand-magenta bg-clip-text text-transparent">
-              It’s a system.
-            </span>
-          </h2>
-
-          <p className="mt-6 text-lg text-slate-600 leading-8">
-            We design trust architecture for manufacturing brands — positioning,
-            authority, proof, and consistency working together across every touchpoint.
-          </p>
-        </motion.div>
-
-        <motion.div
-          {...fadeUp}
-          className="mt-20 grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          {[
-            "Positioning",
-            "Authority",
-            "Clarity",
-            "Proof",
-            "Consistency",
-            "Reputation",
-            "Narrative",
-            "Demand",
-          ].map((item) => (
-            <div
-              key={item}
-              className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white/80 p-7 backdrop-blur shadow-sm transition hover:-translate-y-1 hover:shadow-[0_30px_90px_rgba(0,0,0,0.10)]"
-            >
-              <div
-                className="absolute inset-x-0 top-0 h-[2px]"
-                style={{
-                  background:
-                    "linear-gradient(90deg, #004e92, #5e35b1, #007f5f)",
-                }}
-              />
-              <div className="relative text-center font-semibold text-slate-900">
-                {item}
+          <FadeUp className="relative">
+            <div className="rounded-[28px] border border-black/10 bg-white p-8 shadow-sm">
+              <div className="text-sm font-semibold text-black/70">What you’ll walk away with</div>
+              <div className="mt-6 grid gap-3">
+                {[
+                  "A single-page positioning blueprint (ICP, triggers, differentiators)",
+                  "Messaging architecture (value pillars + proof points + objections)",
+                  "Sales deck + capability one-pagers (ready to send)",
+                  "Website conversion sections + RFQ flow recommendations",
+                  "A 30-day demand plan (content + outreach + measurement)",
+                ].map((x) => (
+                  <div key={x} className="flex items-start gap-3 rounded-2xl border border-black/10 bg-[#fbfbfd] p-4">
+                    <div className="mt-1 h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#2563eb]" />
+                    <div className="text-sm text-black/70">{x}</div>
+                  </div>
+                ))}
               </div>
-              <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-violet/10 blur-3xl opacity-0 transition group-hover:opacity-100" />
             </div>
-          ))}
-        </motion.div>
-      </Container>
-    </section>
-  );
-}
 
-/* -----------------------------------------
-   SERVICES
------------------------------------------- */
-function ManufacturingServices() {
-  const services = [
-    {
-      title: "Brand Positioning & Market Clarity",
-      desc: "We define who you serve, what you stand for, and why you’re the right long-term partner — in language buyers trust.",
-    },
-    {
-      title: "Manufacturing Brand Identity & Visual System",
-      desc: "Industrial-grade design systems that feel stable, capable, and future-ready — across decks, documents, and touchpoints.",
-    },
-    {
-      title: "Website & Digital Presence for Manufacturers",
-      desc: "Websites that answer one question instantly: can we trust this company to deliver at scale?",
-    },
-    {
-      title: "Authority-Led Content & Communication",
-      desc: "Capability storytelling, proof-led narratives, and communication that builds confidence without “selling.”",
-    },
-    {
-      title: "Demand Support (Brand-Safe Growth)",
-      desc: "Long-cycle demand systems aligned with procurement reality — without cheapening your brand.",
-    },
-  ];
+            <div className="mt-4 rounded-[28px] border border-black/10 bg-white p-6 shadow-sm">
+              <div className="text-sm font-semibold tracking-tight">Best-fit manufacturers</div>
+              <p className="mt-2 text-sm leading-relaxed text-black/65">
+                OEM suppliers, precision engineering, contract manufacturing, industrial components, automation,
+                specialty chemicals/pharma manufacturing—anyone selling complex capability to B2B buyers.
+              </p>
+            </div>
+          </FadeUp>
+        </div>
+      </section>
 
-  return (
-    <section className="relative bg-white py-32 overflow-hidden">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-52 top-16 h-[680px] w-[680px] rounded-full bg-brand-navy/10 blur-[220px]" />
-        <div className="absolute right-[-320px] top-[-180px] h-[720px] w-[720px] rounded-full bg-brand-magenta/10 blur-[240px]" />
-      </div>
+      {/* RESULTS (dark accent strip but short) */}
+      <section id="results" className="relative overflow-hidden bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+          <FadeUp>
+            <div className="rounded-[28px] border border-black/10 bg-gradient-to-br from-[#0b0718] via-[#0b0718] to-[#07162a] p-10 text-white shadow-xl">
+              <div className="grid gap-10 md:grid-cols-3 md:items-end">
+                <div className="md:col-span-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/70">
+                    Outcomes that matter in manufacturing
+                  </div>
+                  <h3 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl leading-tight">
+                    Credibility that accelerates sales cycles.
+                    <span className="block text-white/70">
+                      Messaging that gets you shortlisted.
+                    </span>
+                  </h3>
+                  <p className="mt-4 text-sm leading-relaxed text-white/70">
+                    Expect clearer inbound conversations, better RFQ quality, and faster buyer understanding of your value.
+                    We build proof-led marketing that procurement and engineering both respect.
+                  </p>
+                </div>
 
-      <Container className="relative">
-        <motion.div {...fadeUp} className="max-w-3xl">
-          <div className="text-xs tracking-[0.32em] text-slate-500">
-            SERVICES
-          </div>
-          <h2 className="mt-6 text-5xl sm:text-6xl font-extrabold leading-tight">
-            Branding + Marketing
-            <br />
-            <span className="bg-gradient-to-r from-brand-navy via-brand-violet to-brand-magenta bg-clip-text text-transparent">
-              for manufacturers.
-            </span>
-          </h2>
-          <p className="mt-6 text-lg text-slate-600 leading-8">
-            We don’t “market” factories. We position manufacturers as reliable,
-            scalable, long-term partners.
-          </p>
-        </motion.div>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">RFQ Quality</div>
+                    <div className="mt-2 text-2xl font-semibold">↑ 20–40%</div>
+                    <div className="mt-1 text-xs text-white/60">More relevant, less price-only</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Sales Speed</div>
+                    <div className="mt-2 text-2xl font-semibold">↓ 10–25%</div>
+                    <div className="mt-1 text-xs text-white/60">Faster early-stage clarity</div>
+                  </div>
+                </div>
+              </div>
 
-        <div className="mt-20 space-y-8">
-          {services.map((s, idx) => (
-            <motion.div
-              key={s.title}
-              {...fadeUp}
-              className="relative overflow-hidden rounded-[34px] border border-slate-200 bg-white/80 p-8 shadow-sm backdrop-blur"
-              style={{ transitionDelay: `${Math.min(idx * 70, 280)}ms` }}
-            >
-              <div
-                className="absolute inset-x-0 top-0 h-[2px]"
-                style={{
-                  background:
-                    "linear-gradient(90deg, #004e92, #5e35b1, #c2188b)",
-                }}
-              />
+              <div className="mt-10 grid gap-4 md:grid-cols-3">
+                <Step
+                  k="01"
+                  title="Proof-first storytelling"
+                  desc="Certifications, QA, lead times, tolerances, capacity—turned into buyer-friendly proof modules."
+                />
+                <Step
+                  k="02"
+                  title="Conversion-ready assets"
+                  desc="Decks + capability pages that answer procurement + engineering questions without friction."
+                />
+                <Step
+                  k="03"
+                  title="Repeatable demand loop"
+                  desc="Campaigns you can run monthly—measured, refined, and aligned to real buying triggers."
+                />
+              </div>
+            </div>
+          </FadeUp>
+        </div>
+      </section>
 
-              <div className="grid lg:grid-cols-12 gap-8 items-start">
-                <h3 className="lg:col-span-5 text-3xl sm:text-4xl font-extrabold text-slate-900">
-                  {s.title}
-                </h3>
-                <p className="lg:col-span-7 text-lg text-slate-600 leading-8">
-                  {s.desc}
+      {/* CONTACT (light, clean CTA) */}
+      <section id="contact" className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+        <div className="grid gap-10 md:grid-cols-2 md:items-center">
+          <div>
+            <FadeUp>
+              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                Want a manufacturing brand that sells what you do—clearly?
+              </h2>
+            </FadeUp>
+            <FadeUp delay={0.08}>
+              <p className="mt-4 text-base leading-relaxed text-black/65">
+                Share your website + a sample RFQ. We’ll reply with a quick audit:
+                what’s unclear, what’s missing, and the fastest fixes to improve inbound quality.
+              </p>
+            </FadeUp>
+
+            <FadeUp delay={0.14}>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a
+                  href="#"
+                  className="rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:opacity-90 transition"
+                >
+                  Email for Audit Request
+                </a>
+                <a
+                  href="#offerings"
+                  className="rounded-full border border-black/15 bg-white px-6 py-3 text-sm font-semibold text-black hover:bg-black/5 transition"
+                >
+                  View Offerings
+                </a>
+              </div>
+            </FadeUp>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+                <div className="text-sm font-semibold">Best when you have</div>
+                <p className="mt-2 text-sm text-black/65">
+                  Defined capabilities, past projects, certifications, and a sales team ready to follow up.
                 </p>
               </div>
+              <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
+                <div className="text-sm font-semibold">Also great for</div>
+                <p className="mt-2 text-sm text-black/65">
+                  New plants, export pushes, product line expansion, or repositioning away from commodity pricing.
+                </p>
+              </div>
+            </div>
+          </div>
 
-              <div className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-brand-violet/10 blur-3xl" />
-            </motion.div>
-          ))}
+          <FadeUp className="relative">
+            <div className="absolute -inset-6 rounded-[28px] bg-gradient-to-br from-[#7c3aed]/20 via-transparent to-[#2563eb]/20 blur-2xl" />
+            <div className="relative rounded-[28px] border border-black/10 bg-white p-8 shadow-sm">
+              <div className="text-sm font-semibold tracking-tight">Quick contact form (frontend)</div>
+
+              <form className="mt-6 grid gap-4">
+                <input
+                  className="w-full rounded-2xl border border-black/10 bg-[#fbfbfd] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#7c3aed]/30"
+                  placeholder="Name"
+                />
+                <input
+                  className="w-full rounded-2xl border border-black/10 bg-[#fbfbfd] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#2563eb]/30"
+                  placeholder="Work email"
+                />
+                <input
+                  className="w-full rounded-2xl border border-black/10 bg-[#fbfbfd] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#7c3aed]/30"
+                  placeholder="Company / Industry"
+                />
+                <textarea
+                  rows={4}
+                  className="w-full rounded-2xl border border-black/10 bg-[#fbfbfd] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-black/10"
+                  placeholder="What are you trying to grow? (RFQs, exports, partnerships, premium positioning, etc.)"
+                />
+                <button
+                  type="button"
+                  className="rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:opacity-90 transition"
+                >
+                  Request Audit
+                </button>
+                <p className="text-xs text-black/55">
+                  Tip: include a website link + a sample RFQ to get the fastest, most useful audit.
+                </p>
+              </form>
+            </div>
+
+            <div className="mt-4 text-center text-xs text-black/50">
+              © {new Date().getFullYear()} Brand-Ignite • Manufacturing Growth Studio
+            </div>
+          </FadeUp>
         </div>
-      </Container>
-    </section>
-  );
-}
-
-/* -----------------------------------------
-   WHO THIS IS FOR
------------------------------------------- */
-function ManufacturingFit() {
-  return (
-    <section className="relative bg-slate-50 py-28 overflow-hidden">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[18%] top-[18%] h-[560px] w-[560px] rounded-full bg-brand-violet/10 blur-[220px]" />
-        <div className="absolute right-[10%] top-[6%] h-[520px] w-[520px] rounded-full bg-brand-magenta/10 blur-[230px]" />
-      </div>
-
-      <Container className="relative">
-        <motion.div {...fadeUp} className="max-w-4xl">
-          <div className="text-xs tracking-[0.32em] text-slate-500">
-            FIT CHECK
-          </div>
-          <h2 className="mt-6 text-4xl sm:text-5xl font-extrabold">
-            Who this is for
-          </h2>
-
-          <div className="mt-10 grid sm:grid-cols-2 gap-6 text-lg">
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-              ✓ Manufacturing companies scaling beyond referrals
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-              ✓ Export-oriented manufacturers
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-              ✓ OEM suppliers & industrial brands
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
-              ✓ Process-driven, quality-led organizations
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white/60 px-6 py-5 text-slate-400">
-              ✕ Companies seeking quick leads at any cost
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white/60 px-6 py-5 text-slate-400">
-              ✕ Discount-driven or commodity-only players
-            </div>
-          </div>
-        </motion.div>
-      </Container>
-    </section>
-  );
-}
-
-/* -----------------------------------------
-   CLOSING
------------------------------------------- */
-function ManufacturingClosing() {
-  return (
-    <section className="relative bg-black py-32 text-white overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 opacity-75">
-        <div className="absolute -left-40 top-14 h-[520px] w-[520px] rounded-full bg-brand-violet blur-[150px]" />
-        <div className="absolute right-[-260px] top-[-160px] h-[620px] w-[620px] rounded-full bg-brand-magenta blur-[180px]" />
-        <div className="absolute left-[40%] top-[60%] h-[520px] w-[520px] rounded-full bg-brand-navy blur-[170px]" />
-      </div>
-
-      <Container className="relative">
-        <motion.div {...fadeUp} className="max-w-4xl">
-          <h2 className="text-5xl sm:text-6xl font-extrabold leading-tight">
-            We don’t make manufacturing brands louder.
-            <br />
-            We make them{" "}
-            <span className="bg-gradient-to-r from-brand-navy via-brand-violet to-brand-magenta bg-clip-text text-transparent">
-              credible.
-            </span>
-          </h2>
-
-          <p className="mt-6 max-w-2xl text-lg text-white/70 leading-8">
-            A brand that looks reliable before the first meeting.
-            A reputation that shortens trust-building time and attracts serious buyers.
-          </p>
-
-          <NavLink
-            to="/contact"
-            className="inline-block mt-10 rounded-2xl bg-white px-8 py-4 text-sm font-bold text-black hover:opacity-90"
-          >
-            Start a Conversation
-          </NavLink>
-        </motion.div>
-      </Container>
-    </section>
-  );
-}
-
-/* -----------------------------------------
-   PAGE EXPORT
------------------------------------------- */
-export default function IndustriesManufacturing() {
-  return (
-    <main className="font-mont">
-      <ManufacturingHero />
-      <ManufacturingProblem />
-      <ManufacturingTrustSystem />
-      <ManufacturingServices />
-      <ManufacturingFit />
-      <ManufacturingClosing />
-      <Footer />
-    </main>
+      </section>
+    </div>
   );
 }
