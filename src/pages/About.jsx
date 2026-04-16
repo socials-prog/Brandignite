@@ -98,7 +98,7 @@ function AboutTopHero() {
   const linesMain = ["WHERE BRANDS", "FIND THEIR EDGE"];
 
   const linesSub = [
-    "Brand-Ignite is the branding and marketing arm of The Business House, built to help businesses shape identity, sharpen perception, and accelerate growth.",
+    "Brand-Ignite is the branding and marketing arm of The Mantravia Business House, built to help businesses shape identity, sharpen perception, and accelerate growth.",
     "We partner with brands at defining moments — when direction matters more than noise.",
   ];
 
@@ -313,7 +313,7 @@ function CreativeLensHeroSection() {
 /* ---------------- Ecosystem Video Section ---------------- */
 function EcosystemVideoSection() {
   const videoSrc = new URL("../assets/video/0_City_Buildings_3840x2160.mov", import.meta.url).href;
-  const titleLines = ["BUILT INSIDE", "THE BUSINESS HOUSE"];
+  const titleLines = ["BUILT INSIDE", "THE MANTRAVIA BUSINESS HOUSE"];
 
   return (
     <section className="relative py-14 md:py-18">
@@ -355,7 +355,7 @@ function EcosystemVideoSection() {
                   <p className="text-sm font-semibold text-white/90">Strategy at the Core</p>
 
                   <p className="mt-3 text-[14px] leading-7 text-white/70">
-                    As part of The Business House ecosystem, Brand-Ignite operates with a deep understanding of business strategy,
+                    As part of The Mantravia Business House ecosystem, Brand-Ignite operates with a deep understanding of business strategy,
                     transformation, and scale. This allows us to design brands that align with operations, leadership vision, and long-term growth —
                     not just surface-level aesthetics.
                   </p>
@@ -764,7 +764,7 @@ export default function BrandIgniteAbout() {
   useEffect(() => {
     const title = "About Brand-Ignite | Branding, Marketing & Growth Partners";
     const desc =
-      "Brand-Ignite is the branding and marketing arm of The Business House. We help businesses shape identity, sharpen perception, and accelerate growth with insight-led strategy and disciplined creative.";
+      "Brand-Ignite is the branding and marketing arm of The Mantravia Business House. We help businesses shape identity, sharpen perception, and accelerate growth with insight-led strategy and disciplined creative.";
     const url = "https://brand-ignite.com/about";
 
     document.title = title;

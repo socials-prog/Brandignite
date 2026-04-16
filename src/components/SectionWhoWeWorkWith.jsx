@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Container from "./Container";
 import heroImg from "../assets/img/Screenshot_2025-12-24_135559-removebg-preview.png";
-import { Users, Crown, Hospital, Briefcase } from "lucide-react";
+import {
+  Users,
+  Crown,
+  Hospital,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 export default function SectionWhoWeWorkWith() {
   const sectionRef = useRef(null);
@@ -12,15 +19,8 @@ export default function SectionWhoWeWorkWith() {
   const [rot, setRot] = useState(0);
   const rotTimerRef = useRef(null);
 
-  // ✅ Hover control (desktop)
   const isHoveringRef = useRef(false);
 
-  // ✅ Mobile carousel refs
-  const mobileRailRef = useRef(null);
-  const isTouchingRef = useRef(false);
-  const wheelLockRef = useRef(false);
-
-  // ✅ Stage measurement
   const domeRef = useRef(null);
   const [stageW, setStageW] = useState(1120);
 
@@ -54,50 +54,49 @@ export default function SectionWhoWeWorkWith() {
     []
   );
 
-  /* =========================================================
-     ✅ Layout rules:
-     - Center cards slightly ABOVE corner cards
-     - Corner cards share same lower baseline
-     - Only corner cards bend outward
-     - On highlight: corners move outward
-     - Center cards highlight stays straight (no sideways drift)
-  ========================================================= */
+  const isMobileView = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 767px)").matches;
+
+  const goToPrev = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setRot((prev) => (prev === 0 ? items.length - 1 : prev - 1));
+  };
+
+  const goToNext = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setRot((prev) => (prev === items.length - 1 ? 0 : prev + 1));
+  };
+
   const DOME = useMemo(() => {
-    // Must match CSS sizes
     const cardW = stageW <= 1024 ? (stageW <= 820 ? 220 : 230) : 240;
 
-    // Baselines
-    const yCorner = stageW <= 1024 ? 168 : 178; // lower
-    const yCenter = stageW <= 1024 ? 144 : 102; // slightly above
+    const yCorner = stageW <= 1024 ? 168 : 178;
+    const yCenter = stageW <= 1024 ? 144 : 102;
 
-    // Scale used in CSS
     const baseScale = 0.92;
-    const hoverScale = 1.03; // hover scale
+    const hoverScale = 1.03;
     const effW = cardW * baseScale * hoverScale;
 
-    // breathing room
     const GAP = 26;
     const step = effW + GAP;
 
-    // available half width from center
     const pad = 16;
     const halfAvail = Math.max(280, stageW / 2 - effW / 2 - pad);
 
-    // keep them near but safe
     const innerX = Math.min(step * 0.62, halfAvail - step * 0.62);
     const outerX = Math.min(innerX + step, halfAvail);
 
-    // tilts
     const outerTilt = stageW <= 1024 ? 16 : 18;
     const innerTilt = stageW <= 1024 ? 3 : 4;
 
-    // highlight pushes (only corners)
     const pushCorner = stageW <= 1024 ? 12 : 14;
 
     return {
       cardW,
       positions: [
-        // 01: corner left (lower baseline, outward tilt)
         {
           x: -outerX,
           y: yCorner,
@@ -106,8 +105,6 @@ export default function SectionWhoWeWorkWith() {
           push: -pushCorner,
           kind: "corner",
         },
-
-        // 02: center left (higher baseline, almost straight)
         {
           x: -innerX,
           y: yCenter,
@@ -116,8 +113,6 @@ export default function SectionWhoWeWorkWith() {
           push: 0,
           kind: "center",
         },
-
-        // 03: center right (higher baseline, almost straight)
         {
           x: innerX,
           y: yCenter,
@@ -126,8 +121,6 @@ export default function SectionWhoWeWorkWith() {
           push: 0,
           kind: "center",
         },
-
-        // 04: corner right (lower baseline, outward tilt)
         {
           x: outerX,
           y: yCorner,
@@ -140,7 +133,6 @@ export default function SectionWhoWeWorkWith() {
     };
   }, [stageW]);
 
-  // ✅ helpers
   const pauseRotator = () => {
     if (rotTimerRef.current) {
       clearInterval(rotTimerRef.current);
@@ -151,15 +143,16 @@ export default function SectionWhoWeWorkWith() {
   const startRotator = () => {
     if (!activeRef.current) return;
     if (isHoveringRef.current) return;
-    if (isTouchingRef.current) return;
     if (rotTimerRef.current) return;
+
+    // mobile = manual only
+    if (isMobileView()) return;
 
     rotTimerRef.current = setInterval(() => {
       setRot((r) => (r + 1) % items.length);
     }, 2400);
   };
 
-  // ✅ measure dome width
   useEffect(() => {
     const el = domeRef.current;
     if (!el) return;
@@ -173,31 +166,6 @@ export default function SectionWhoWeWorkWith() {
     return () => ro.disconnect();
   }, []);
 
-  // ✅ mobile snap on rot change
-  // FIX: smooth scrollIntoView can cause iOS/Android page "jump to top" (scroll anchoring)
-  // Desktop is unaffected (this runs only under 767px).
-  useEffect(() => {
-    const rail = mobileRailRef.current;
-    if (!rail) return;
-
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
-    if (!isMobile) return;
-
-    // If user is currently dragging/swiping, do nothing
-    if (isTouchingRef.current) return;
-
-    const card = rail.querySelector(`[data-card-index="${rot}"]`);
-    if (!card) return;
-
-    // ✅ iOS-safe: no "smooth" to avoid page jump
-    card.scrollIntoView({
-      behavior: "auto",
-      inline: "center",
-      block: "nearest",
-    });
-  }, [rot]);
-
-  // ✅ Scroll animation + IO + rotator
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -231,10 +199,8 @@ export default function SectionWhoWeWorkWith() {
       el.style.setProperty("--titleO", `${titleO}`);
       el.style.setProperty("--cardsY", `${cardsY}px`);
       el.style.setProperty("--cardsO", `${cardsO}`);
-
       el.style.setProperty("--p", `${p}`);
       el.style.setProperty("--q", `${q}`);
-
       el.style.setProperty("--heroY", `${heroY}px`);
       el.style.setProperty("--heroO", `${heroO}`);
       el.style.setProperty("--heroS", `${heroS}`);
@@ -261,7 +227,6 @@ export default function SectionWhoWeWorkWith() {
 
     io.observe(el);
 
-    // init vars
     el.style.setProperty("--titleY", "24px");
     el.style.setProperty("--titleO", "0");
     el.style.setProperty("--cardsY", "26px");
@@ -282,10 +247,8 @@ export default function SectionWhoWeWorkWith() {
       window.removeEventListener("resize", onScroll);
       if (rafScroll.current) cancelAnimationFrame(rafScroll.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length]);
 
-  // ✅ Desktop hover handlers
   const handleEnter = (i) => {
     isHoveringRef.current = true;
     pauseRotator();
@@ -297,113 +260,19 @@ export default function SectionWhoWeWorkWith() {
     startRotator();
   };
 
-  // ✅ Mobile interaction handlers
-  const onTouchStart = () => {
-    isTouchingRef.current = true;
-    pauseRotator();
-  };
-  const onTouchEnd = () => {
-    isTouchingRef.current = false;
-    startRotator();
-  };
-
-  // ✅ sync centered card on mobile
-  // FIX: only update rot while user is actually touching/dragging.
-  // This prevents feedback loop: setRot -> scrollIntoView -> page jump.
-  useEffect(() => {
-    const rail = mobileRailRef.current;
-    if (!rail) return;
-
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
-    if (!isMobile) return;
-
-    let raf = 0;
-
-    const onRailScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-
-        // ✅ Only sync while user is interacting
-        if (!isTouchingRef.current) return;
-
-        const cards = Array.from(rail.querySelectorAll("[data-card-index]"));
-        if (!cards.length) return;
-
-        const railRect = rail.getBoundingClientRect();
-        const railCenter = railRect.left + railRect.width / 2;
-
-        let bestIdx = 0;
-        let bestDist = Infinity;
-
-        for (const node of cards) {
-          const r = node.getBoundingClientRect();
-          const c = r.left + r.width / 2;
-          const d = Math.abs(c - railCenter);
-          const idx = Number(node.getAttribute("data-card-index") || "0");
-          if (d < bestDist) {
-            bestDist = d;
-            bestIdx = idx;
-          }
-        }
-
-        setRot((prev) => (prev === bestIdx ? prev : bestIdx));
-      });
-    };
-
-    rail.addEventListener("scroll", onRailScroll, { passive: true });
-    return () => {
-      rail.removeEventListener("scroll", onRailScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // ✅ wheel -> horizontal scroll on mobile/tablet
-  useEffect(() => {
-    const rail = mobileRailRef.current;
-    if (!rail) return;
-
-    const isMobileOrTablet = window.matchMedia("(max-width: 1024px)").matches;
-    if (!isMobileOrTablet) return;
-
-    const onWheel = (e) => {
-      if (wheelLockRef.current) {
-        e.preventDefault();
-        rail.scrollLeft += e.deltaY;
-      }
-    };
-
-    const onEnter = () => {
-      wheelLockRef.current = true;
-    };
-    const onLeave = () => {
-      wheelLockRef.current = false;
-    };
-
-    rail.addEventListener("wheel", onWheel, { passive: false });
-    rail.addEventListener("mouseenter", onEnter);
-    rail.addEventListener("mouseleave", onLeave);
-
-    return () => {
-      rail.removeEventListener("wheel", onWheel);
-      rail.removeEventListener("mouseenter", onEnter);
-      rail.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#07070B] font-mont text-white"
+      className="relative z-[2] -mt-16 sm:-mt-20 overflow-hidden bg-[#07070B] font-mont text-white"
       style={{ transform: "translateZ(0)" }}
     >
-      {/* ✅ SECTION-WIDE PARTICLES (goes near hero image) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-24 bg-gradient-to-b from-[#07070B] via-[#07070B]/96 to-transparent" />
+
       <div className="heroParticleLayer" aria-hidden="true">
         <div className="heroParticleDots" />
       </div>
 
-      <Container className="relative pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28">
-        {/* ===== Title row ===== */}
+      <Container className="relative z-[3] pt-20 pb-20 sm:pt-24 sm:pb-24 lg:pt-24 lg:pb-28">
         <div
           className="relative grid gap-10 lg:grid-cols-12"
           style={{
@@ -443,7 +312,6 @@ export default function SectionWhoWeWorkWith() {
             </div>
           </div>
 
-          {/* hero image (desktop only) */}
           <div className="relative lg:col-span-4">
             <div
               className="pointer-events-none absolute right-[-100px] top-7 hidden lg:block"
@@ -472,7 +340,6 @@ export default function SectionWhoWeWorkWith() {
           </div>
         </div>
 
-        {/* ===== Cards ===== */}
         <div
           className="mx-auto mt-14 max-w-6xl sm:mt-18 lg:mt-24"
           style={{
@@ -482,7 +349,6 @@ export default function SectionWhoWeWorkWith() {
             willChange: "transform, opacity",
           }}
         >
-          {/* ✅ Dome from md and up */}
           <div ref={domeRef} className="fanStage hidden md:block">
             <div className="fanArc" aria-hidden="true" />
             <div className="fanSpine" aria-hidden="true" />
@@ -514,7 +380,6 @@ export default function SectionWhoWeWorkWith() {
                     ["--push"]: `${pos.push || 0}px`,
                     ["--kind"]: pos.kind,
                     zIndex: isActive ? 50 : pos.z,
-
                     opacity: `calc(${reveal})`,
                     transform: `translate(-50%, -50%)
                       translateX(calc(var(--x)))
@@ -563,75 +428,74 @@ export default function SectionWhoWeWorkWith() {
             })}
           </div>
 
-          {/* ✅ Mobile / Tablet: HORIZONTAL SNAP CAROUSEL */}
           <div className="md:hidden">
-            <div
-              ref={mobileRailRef}
-              className="mobileRail"
-              onTouchStart={onTouchStart}
-              onTouchEnd={onTouchEnd}
-              onPointerDown={onTouchStart}
-              onPointerUp={onTouchEnd}
-              onPointerCancel={onTouchEnd}
-              onPointerLeave={onTouchEnd}
-            >
-              <div className="railSpacer" aria-hidden="true" />
+            <div className="mobileSingleWrap">
+              <button
+                type="button"
+                className="mobileArrow mobileArrowLeft"
+                onClick={goToPrev}
+                aria-label="Previous card"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
 
-              {items.map(({ text, desc, Icon, num }, i) => {
-                const isActive = rot === i;
-                return (
-                  <div
-                    key={text}
-                    data-card-index={i}
-                    className="snapCard"
-                    onClick={() => setRot(i)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") setRot(i);
-                    }}
-                  >
+              <div className="mobileSingleCardHolder">
+                {items.map(({ text, desc, Icon, num }, i) => {
+                  const isActive = rot === i;
+                  return (
                     <div
-                      className={`fanCard mobileCard ${
-                        isActive ? "isActive" : ""
-                      }`}
-                      style={{
-                        ["--g1"]:
-                          i === 0
-                            ? "#7c737aff"
-                            : i === 1
-                            ? "#591a83ff"
-                            : i === 2
-                            ? "#652355ff"
-                            : "#7c737aff",
-                        ["--g2"]:
-                          i === 0
-                            ? "#33164dff"
-                            : i === 1
-                            ? "#3c0e32ff"
-                            : i === 2
-                            ? "#391553ff"
-                            : "#652355ff",
-                        ["--tilt"]: "0deg",
-                        ["--push"]: "0px",
-                      }}
+                      key={text}
+                      className={`mobileSingleSlide ${isActive ? "show" : ""}`}
+                      aria-hidden={!isActive}
                     >
-                      <div className="fanNum">{num}</div>
+                      <div
+                        className={`fanCard mobileCard ${isActive ? "isActive" : ""}`}
+                        style={{
+                          ["--g1"]:
+                            i === 0
+                              ? "#7c737aff"
+                              : i === 1
+                              ? "#591a83ff"
+                              : i === 2
+                              ? "#652355ff"
+                              : "#7c737aff",
+                          ["--g2"]:
+                            i === 0
+                              ? "#33164dff"
+                              : i === 1
+                              ? "#3c0e32ff"
+                              : i === 2
+                              ? "#391553ff"
+                              : "#652355ff",
+                          ["--tilt"]: "0deg",
+                          ["--push"]: "0px",
+                        }}
+                      >
+                        <div className="fanNum">{num}</div>
 
-                      <div className="mt-6 flex items-start gap-3">
-                        <span className="fanIcon">
-                          <Icon className="h-5 w-5 text-white/90" />
-                        </span>
-                        <div className="fanTitle">{text}</div>
+                        <div className="mt-6 flex items-start gap-3">
+                          <span className="fanIcon">
+                            <Icon className="h-5 w-5 text-white/90" />
+                          </span>
+                          <div className="fanTitle">{text}</div>
+                        </div>
+
+                        <div className="fanSub">{desc}</div>
                       </div>
-
-                      <div className="fanSub">{desc}</div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
 
-              <div className="railSpacer" aria-hidden="true" />
+
+              <button
+                type="button"
+                className="mobileArrow mobileArrowRight"
+                onClick={goToNext}
+                aria-label="Next card"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
             </div>
 
             <div className="mt-6 flex items-center justify-center gap-2">
@@ -658,9 +522,6 @@ export default function SectionWhoWeWorkWith() {
       </Container>
 
       <style>{`
-        /* ============================
-           HERO PARTICLES (near image)
-           ============================ */
         .heroParticleLayer{
           position: absolute;
           inset: 0;
@@ -675,22 +536,17 @@ export default function SectionWhoWeWorkWith() {
           width: 720px;
           height: 420px;
           border-radius: 999px;
-
           background-image:
             radial-gradient(circle, rgba(255,255,255,0.60) 0 1.1px, transparent 1.35px),
             radial-gradient(circle, rgba(199,185,255,0.92) 0 1.35px, transparent 1.7px),
             radial-gradient(circle, rgba(108,85,255,0.85) 0 1.2px, transparent 1.6px),
             radial-gradient(circle, rgba(124,104,243,0.70) 0 1.15px, transparent 1.55px);
-
           background-size: 18px 18px, 22px 22px, 28px 28px, 34px 34px;
           background-position: 0 0, 9px 12px, 14px 6px, 18px 16px;
-
           filter: drop-shadow(0 0 14px rgba(124,104,243,0.30));
           opacity: 0.9;
-
           animation: heroParticleDrift 6.5s linear infinite;
           transform-origin: 65% 35%;
-
           -webkit-mask-image: radial-gradient(circle at 55% 45%, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 78%);
           mask-image: radial-gradient(circle at 55% 45%, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 78%);
         }
@@ -719,33 +575,25 @@ export default function SectionWhoWeWorkWith() {
           }
         }
 
-        /* ===== Attention CTA line ===== */
         .ctaAttention{
           font-size: 18px;
           line-height: 1.7;
           font-weight: 600;
           letter-spacing: 0.01em;
           color: rgba(255,255,255,0.90);
-
           padding: 18px 18px;
           border-radius: 18px;
-
           border: 1px solid rgba(255,255,255,0.14);
-
           background:
             radial-gradient(900px circle at 50% 0%, rgba(199,185,255,0.12), transparent 55%),
             linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
-
           box-shadow:
             0 40px 110px -80px rgba(0,0,0,0.85),
             0 35px 120px -90px rgba(108,85,255,0.85);
-
           backdrop-filter: blur(8px);
           -webkit-backdrop-filter: blur(8px);
-
           position: relative;
           overflow: hidden;
-
           transform: translateY(0);
           transition: transform 280ms ease, box-shadow 280ms ease, border-color 280ms ease;
         }
@@ -831,7 +679,6 @@ export default function SectionWhoWeWorkWith() {
           .fanParticles::before{ animation: none; }
         }
 
-        /* ===== Desktop Stage ===== */
         .fanStage{
           position: relative;
           height: 510px;
@@ -878,34 +725,24 @@ export default function SectionWhoWeWorkWith() {
           opacity: 0.95;
         }
 
-        /* NOTE: you reference .fanParticles in reduced-motion,
-           but it's not rendered in JSX — leaving as-is. */
-
-        /* ===== Card ===== */
         .fanCard{
           width: 240px;
           height: 360px;
-
           border-radius: 28px;
           padding: 18px 18px 16px 18px;
           position: relative;
           overflow: hidden;
-
           background: linear-gradient(180deg, var(--g1) 0%, var(--g2) 100%);
           border: 1px solid rgba(255,255,255,0.14);
-
           transform: rotate(var(--tilt)) scale(0.92);
           transform-origin: 50% 112%;
-
           filter: saturate(0.85) brightness(0.88);
           box-shadow: 0 40px 120px -90px rgba(0,0,0,0.85);
-
           transition:
             transform 900ms cubic-bezier(.2,.8,.2,1),
             box-shadow 900ms cubic-bezier(.2,.8,.2,1),
             filter 700ms ease;
           will-change: transform, box-shadow, filter;
-
           cursor: pointer;
         }
 
@@ -1004,40 +841,84 @@ export default function SectionWhoWeWorkWith() {
           .fanCard{ width: 220px; height: 330px; }
         }
 
-        /* ===== Mobile carousel ===== */
-        .mobileRail{
+        .mobileSingleWrap{
+          position: relative;
           display: flex;
-          gap: 14px;
-          overflow-x: auto;
-          overflow-y: hidden;
-          padding: 6px 6px 14px 6px;
-
-          scroll-snap-type: x mandatory;
-          -webkit-overflow-scrolling: touch;
-
-          scrollbar-width: none;
-        }
-        .mobileRail::-webkit-scrollbar{ display:none; }
-
-        .railSpacer{
-          flex: 0 0 10px;
+          align-items: center;
+          justify-content: center;
+          min-height: 340px;
         }
 
-        .snapCard{
-          flex: 0 0 auto;
-          scroll-snap-align: center;
-          scroll-snap-stop: always;
-          outline: none;
+        .mobileSingleCardHolder{
+          position: relative;
+          width: min(78vw, 340px);
+          height: 320px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .mobileSingleSlide{
+          position: absolute;
+          inset: 0;
+          opacity: 0;
+          pointer-events: none;
+          transform: translateY(8px) scale(0.98);
+          transition: opacity 260ms ease, transform 320ms ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .mobileSingleSlide.show{
+          opacity: 1;
+          pointer-events: auto;
+          transform: translateY(0) scale(1);
         }
 
         .mobileCard{
-          width: min(86vw, 340px);
+          width: min(78vw, 340px);
           height: 320px;
-          transform: scale(0.94);
+          transform: translateY(-6px) scale(1);
           transform-origin: center;
         }
-        .snapCard .fanCard.isActive{
-          transform: translateY(-6px) scale(1.00);
+
+        .mobileArrow{
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          z-index: 20;
+          width: 40px;
+          height: 40px;
+          border-radius: 999px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(255,255,255,0.12);
+          border: 1px solid rgba(255,255,255,0.22);
+          color: rgba(255,255,255,0.96);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+          transition: transform 220ms ease, background 220ms ease, border-color 220ms ease;
+          cursor: pointer;
+        }
+
+        .mobileArrow:hover{
+          background: rgba(199,185,255,0.18);
+          border-color: rgba(199,185,255,0.35);
+        }
+
+        .mobileArrow:active{
+          transform: translateY(-50%) scale(0.96);
+        }
+
+        .mobileArrowLeft{
+          left: 2px;
+        }
+
+        .mobileArrowRight{
+          right: 2px;
         }
 
         .dot{
@@ -1049,6 +930,7 @@ export default function SectionWhoWeWorkWith() {
           transition: transform 200ms ease, background 200ms ease, opacity 200ms ease;
           opacity: .9;
         }
+
         .dotOn{
           background: rgba(199,185,255,0.9);
           transform: scale(1.25);

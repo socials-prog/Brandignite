@@ -20,7 +20,7 @@ import Footer from "../components/Footer";
 
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import fallingImg from "../assets/img/Screenshot_2025-12-19_185202-removebg-preview.png";
-import owlImg from "../assets/img/android-chrome-192x192-removebg-preview.png";
+import owlImg from "../assets/img/aaxs-removebg-preview.png";
 
 // ✅ Increase / decrease popup time here:
 const POPUP_MS = 20000; // 20 seconds

@@ -105,7 +105,7 @@ export default function BrandIgniteAbout() {
                   BrandIgnite
                 </div>
                 <div className="text-xs text-white/60">
-                  A Business House company
+                  A Mantravia Business House company
                 </div>
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function BrandIgniteAbout() {
                   </span>
                 </h1>
                 <p className="mt-5 max-w-xl text-sm md:text-base text-white/70">
-                  BrandIgnite (under <span className="text-white">Business House</span>)
+                  BrandIgnite (under <span className="text-white">Mantravia Business House</span>)
                   blends strategy, design, and distribution—so your brand looks premium,
                   sounds consistent, and performs in-market.
                 </p>
@@ -195,7 +195,7 @@ export default function BrandIgniteAbout() {
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <div className="text-sm font-semibold">
-                            BrandIgnite x Business House
+                            BrandIgnite x Mantravia Business House
                           </div>
                           <div className="mt-1 text-xs text-white/60">
                             Strategy-led branding and marketing, built for modern attention.
@@ -290,7 +290,7 @@ export default function BrandIgniteAbout() {
               <SectionTitle
                 eyebrow="Our story (without the boring bits)"
                 title="BrandIgnite is the studio where clarity becomes craft."
-                desc="We’re built under Business House to bring together strategy, design, and growth—so brands don’t just look good, they scale cleanly."
+                desc="We’re built under Mantravia Business House to bring together strategy, design, and growth—so brands don’t just look good, they scale cleanly."
               />
               <div className="grid gap-4">
                 {[
@@ -326,7 +326,7 @@ export default function BrandIgniteAbout() {
                     />
                     <div className="col-span-2 rounded-2xl border border-white/10 bg-white/5 p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="text-sm font-semibold">The Business House advantage</div>
+                        <div className="text-sm font-semibold">The Mantravia Business House advantage</div>
                         <Chip>Multi-industry</Chip>
                       </div>
                       <p className="mt-2 text-sm text-white/65">

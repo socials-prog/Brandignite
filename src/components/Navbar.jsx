@@ -6,46 +6,91 @@ import logo from "../assets/img/logo.png";
 
 /* Brand-Ignite gradient */
 const BRAND_GRADIENT =
-  "linear-gradient(90deg, rgba(0,78,146,0.35), rgba(147,35,112,0.28), rgba(93,34,25,0.22))";
+  "linear-gradient(90deg, rgba(0,78,146,0.35), rgba(147,35,112,0.24), rgba(93,34,25,0.18))";
 
 export default function Navbar() {
   const [solutionsOpen, setSolutionsOpen] = useState(false);
+  const [healthcareOpen, setHealthcareOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
+  const [mobileHealthcareOpen, setMobileHealthcareOpen] = useState(false);
 
   const solutionsWrapRef = useRef(null);
+  const closeTimerRef = useRef(null);
+
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const openSolutionsMenu = () => {
+    clearCloseTimer();
+    setSolutionsOpen(true);
+  };
+
+  const scheduleCloseSolutionsMenu = () => {
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      setSolutionsOpen(false);
+      setHealthcareOpen(false);
+    }, 220);
+  };
 
   useEffect(() => {
     const onDocClick = (e) => {
       if (!solutionsWrapRef.current) return;
-      if (!solutionsWrapRef.current.contains(e.target)) setSolutionsOpen(false);
+      if (!solutionsWrapRef.current.contains(e.target)) {
+        clearCloseTimer();
+        setSolutionsOpen(false);
+        setHealthcareOpen(false);
+      }
     };
-    const onEsc = (e) => e.key === "Escape" && setSolutionsOpen(false);
+
+    const onEsc = (e) => {
+      if (e.key === "Escape") {
+        clearCloseTimer();
+        setSolutionsOpen(false);
+        setHealthcareOpen(false);
+      }
+    };
 
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onEsc);
+
     return () => {
+      clearCloseTimer();
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onEsc);
     };
   }, []);
 
   const closeAll = () => {
+    clearCloseTimer();
     setSolutionsOpen(false);
+    setHealthcareOpen(false);
     setMobileOpen(false);
     setMobileSolutionsOpen(false);
+    setMobileHealthcareOpen(false);
   };
 
   const linkClass = ({ isActive }) =>
     [
-      "text-sm font-medium transition",
+      "relative text-sm font-medium transition duration-300",
       isActive
         ? "text-slate-900"
         : "text-slate-600 hover:text-slate-900",
     ].join(" ");
 
-  const ddPanelClass =
-    "absolute left-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white shadow-lg";
+  const desktopMenuPanel =
+    "absolute left-0 top-full mt-2 w-80 overflow-visible rounded-[24px] border border-white/60 bg-white/75 shadow-[0_22px_60px_rgba(15,23,42,0.14)] backdrop-blur-2xl";
+
+  const glossyBorder =
+    "border border-white/60 bg-white/70 backdrop-blur-xl shadow-[0_10px_35px_rgba(2,6,23,0.08)]";
+
+  const submenuItemClass =
+    "group relative block overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 px-4 py-3 text-sm text-slate-700 transition-all duration-300 hover:-translate-y-[1px] hover:border-[#5e35b1]/30 hover:bg-white hover:text-[#5e35b1] hover:shadow-[0_12px_28px_rgba(94,53,177,0.14)]";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 font-mont">
@@ -59,10 +104,10 @@ export default function Navbar() {
 
       {/* SOLID NAVBAR */}
       <div
-        className="border-b border-slate-200"
+        className="border-b border-white/40 backdrop-blur-xl"
         style={{
           background:
-            "linear-gradient(180deg, #ffffff 0%, #f7f8fc 100%), " +
+            "linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(247,248,252,0.93) 100%), " +
             BRAND_GRADIENT,
         }}
       >
@@ -92,19 +137,38 @@ export default function Navbar() {
 
           {/* DESKTOP NAV */}
           <nav className="hidden items-center gap-6 md:flex">
-            <NavLink to="/" className={linkClass}>Home</NavLink>
-            <NavLink to="/about" className={linkClass}>About Us</NavLink>
+            <NavLink to="/" className={linkClass}>
+              Home
+            </NavLink>
+
+            <NavLink to="/about" className={linkClass}>
+              About Us
+            </NavLink>
 
             {/* SOLUTIONS */}
-            <div className="relative" ref={solutionsWrapRef}>
+            <div
+              className="relative"
+              ref={solutionsWrapRef}
+              onMouseEnter={openSolutionsMenu}
+              onMouseLeave={scheduleCloseSolutionsMenu}
+            >
               <button
                 type="button"
-                onClick={() => setSolutionsOpen((v) => !v)}
-                className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900"
+                onClick={() => {
+                  clearCloseTimer();
+                  setSolutionsOpen((prev) => {
+                    const next = !prev;
+                    if (!next) setHealthcareOpen(false);
+                    return next;
+                  });
+                }}
+                className="inline-flex h-16 items-center gap-1 text-sm font-medium text-slate-600 transition duration-300 hover:text-slate-900"
               >
                 Solutions
                 <svg
-                  className={`h-4 w-4 transition-transform ${solutionsOpen ? "rotate-180" : ""}`}
+                  className={`h-4 w-4 transition-transform duration-300 ${
+                    solutionsOpen ? "rotate-180" : ""
+                  }`}
                   viewBox="0 0 20 20"
                   fill="currentColor"
                 >
@@ -113,42 +177,123 @@ export default function Navbar() {
               </button>
 
               {solutionsOpen && (
-                <div className={ddPanelClass}>
-                  <div className="p-3">
-{["healthcare"].map((i) => (
-                      <NavLink
-                        key={i}
-                        to={`/industries/${i}`}
-                        onClick={closeAll}
-                        className="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                      >
-                        {i.charAt(0).toUpperCase() + i.slice(1)}
-                      </NavLink>
-                    ))}
+                <>
+                  {/* invisible hover extension so menu doesn't close while moving cursor */}
+                  <div className="absolute left-0 top-full h-8 w-[22rem]" />
+
+                  <div
+                    className={desktopMenuPanel}
+                    onMouseEnter={openSolutionsMenu}
+                    onMouseLeave={scheduleCloseSolutionsMenu}
+                  >
+                    <div className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+
+                    <div className="relative p-3">
+                      <div className="pointer-events-none absolute inset-x-6 top-0 h-16 rounded-full bg-gradient-to-r from-[#004e92]/8 via-white/60 to-[#932370]/8 blur-2xl" />
+
+                      <div className="relative z-10">
+                        <button
+                          type="button"
+                          onClick={() => setHealthcareOpen((v) => !v)}
+                          className={`relative flex w-full items-center justify-between overflow-hidden rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 transition-all duration-300 hover:border-[#5e35b1]/25 hover:text-[#5e35b1] hover:shadow-[0_12px_30px_rgba(94,53,177,0.12)] ${glossyBorder}`}
+                        >
+                          <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+                          <span className="absolute inset-0 bg-gradient-to-br from-white/70 via-transparent to-[#5e35b1]/[0.05]" />
+                          <span className="relative">Healthcare</span>
+
+                          <svg
+                            className={`relative h-4 w-4 text-slate-500 transition-transform duration-300 ${
+                              healthcareOpen ? "rotate-180 text-[#5e35b1]" : ""
+                            }`}
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path d="M5.23 7.21L10 11.94l4.77-4.73" />
+                          </svg>
+                        </button>
+
+                        {healthcareOpen && (
+                          <div
+                            className="relative mt-3 ml-4 overflow-hidden rounded-[22px] border border-white/60 bg-white/70 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.10)] backdrop-blur-2xl"
+                            onMouseEnter={openSolutionsMenu}
+                            onMouseLeave={scheduleCloseSolutionsMenu}
+                          >
+                            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+                            <div className="absolute left-6 right-6 top-0 h-12 rounded-full bg-gradient-to-r from-[#004e92]/8 via-white/50 to-[#5e35b1]/8 blur-xl" />
+
+                            <div className="relative space-y-2">
+                              <NavLink
+                                to="/industries/healthcare/individual-doctor-brand"
+                                onClick={closeAll}
+                                className={submenuItemClass}
+                              >
+                                <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80" />
+                                <span className="relative">Individual Doctor Brand</span>
+                              </NavLink>
+
+                              <NavLink
+                                to="/industries/healthcare/clinic"
+                                onClick={closeAll}
+                                className={submenuItemClass}
+                              >
+                                <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80" />
+                                <span className="relative">Clinics / Private Practices</span>
+                              </NavLink>
+
+                              <NavLink
+                                to="/industries/healthcare/Superspeciality"
+                                onClick={closeAll}
+                                className={submenuItemClass}
+                              >
+                                <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80" />
+                                <span className="relative">Super-Specialty Hospitals</span>
+                              </NavLink>
+
+                              <NavLink
+                                to="/industries/healthcare/Multispeciality"
+                                onClick={closeAll}
+                                className={submenuItemClass}
+                              >
+                                <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80" />
+                                <span className="relative">Multi-Specialty Hospitals</span>
+                              </NavLink>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </>
               )}
             </div>
 
-            <NavLink to="/contact" className={linkClass}>Contact</NavLink>
+            <NavLink to="/contact" className={linkClass}>
+              Contact
+            </NavLink>
           </nav>
 
           {/* CTA + MOBILE */}
           <div className="flex items-center gap-3">
             <NavLink
               to="/contact"
-              className="rounded-xl bg-[#5e35b1] px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+              className="relative overflow-hidden rounded-xl bg-[#5e35b1] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_25px_rgba(94,53,177,0.28)] transition hover:-translate-y-[1px] hover:opacity-95"
               onClick={closeAll}
             >
-              Book a Call
+              <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+              <span className="relative">Book a Call</span>
             </NavLink>
 
             <button
-              className="md:hidden rounded-xl p-2 hover:bg-slate-100"
+              className="rounded-xl p-2 transition hover:bg-slate-100 md:hidden"
               onClick={() => setMobileOpen((v) => !v)}
+              type="button"
             >
               <svg width="22" height="22" viewBox="0 0 24 24">
-                <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" strokeWidth="2" />
+                <path
+                  d="M4 7H20M4 12H20M4 17H20"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
               </svg>
             </button>
           </div>
@@ -156,30 +301,90 @@ export default function Navbar() {
 
         {/* MOBILE MENU */}
         {mobileOpen && (
-          <div className="border-t border-slate-200 bg-white">
+          <div className="border-t border-white/40 bg-white/90 backdrop-blur-xl md:hidden">
             <Container className="py-3">
-              <NavLink to="/" onClick={closeAll} className="block px-3 py-2">Home</NavLink>
-              <NavLink to="/about" onClick={closeAll} className="block px-3 py-2">About Us</NavLink>
+              <NavLink to="/" onClick={closeAll} className="block px-3 py-2">
+                Home
+              </NavLink>
+
+              <NavLink to="/about" onClick={closeAll} className="block px-3 py-2">
+                About Us
+              </NavLink>
 
               <button
                 onClick={() => setMobileSolutionsOpen((v) => !v)}
-                className="flex w-full items-center justify-between px-3 py-2"
+                className="flex w-full items-center justify-between px-3 py-2 text-left"
+                type="button"
               >
-                Solutions
+                <span>Solutions</span>
+                <svg
+                  className={`h-4 w-4 transition-transform ${
+                    mobileSolutionsOpen ? "rotate-180" : ""
+                  }`}
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path d="M5.23 7.21L10 11.94l4.77-4.73" />
+                </svg>
               </button>
 
               {mobileSolutionsOpen && (
-                <div className="ml-3">
-{["healthcare"].map((i) => (
-                    <NavLink
-                      key={i}
-                      to={`/industries/${i}`}
-                      onClick={closeAll}
-                      className="block px-3 py-2"
+                <div className="ml-3 mt-2 overflow-hidden rounded-[22px] border border-white/60 bg-white/70 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.10)] backdrop-blur-2xl">
+                  <div className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+
+                  <button
+                    onClick={() => setMobileHealthcareOpen((v) => !v)}
+                    className="relative mt-2 flex w-full items-center justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white/75 px-4 py-3 text-left font-medium text-slate-700 shadow-[0_10px_26px_rgba(2,6,23,0.06)] backdrop-blur-xl transition-all duration-300"
+                    type="button"
+                  >
+                    <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
+                    <span>Healthcare</span>
+                    <svg
+                      className={`h-4 w-4 transition-transform ${
+                        mobileHealthcareOpen ? "rotate-180 text-[#5e35b1]" : ""
+                      }`}
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
                     >
-                      {i}
-                    </NavLink>
-                  ))}
+                      <path d="M5.23 7.21L10 11.94l4.77-4.73" />
+                    </svg>
+                  </button>
+
+                  {mobileHealthcareOpen && (
+                    <div className="mt-3 ml-4 space-y-2">
+                      <NavLink
+                        to="/industries/healthcare/individual-doctor-brand"
+                        onClick={closeAll}
+                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
+                      >
+                        Individual Doctor Brand
+                      </NavLink>
+
+                      <NavLink
+                        to="/industries/healthcare/clinic"
+                        onClick={closeAll}
+                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
+                      >
+                        Clinics / Private Practices
+                      </NavLink>
+
+                      <NavLink
+                        to="/industries/healthcare/Superspeciality"
+                        onClick={closeAll}
+                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
+                      >
+                        Super-Specialty Hospitals
+                      </NavLink>
+
+                      <NavLink
+                        to="/industries/healthcare/Multispeciality"
+                        onClick={closeAll}
+                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
+                      >
+                        Multi-Specialty Hospitals
+                      </NavLink>
+                    </div>
+                  )}
                 </div>
               )}
 

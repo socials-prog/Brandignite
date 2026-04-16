@@ -1,11 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Container from "./Container";
-
-// ✅ full background image
 import portalImg from "../assets/img/Abstract.jpg";
-
-// Icons
 import { Rocket, Flame, TrendingUp } from "lucide-react";
 
 /* =========================
@@ -22,42 +18,63 @@ function shortestDiff(i, active, len) {
   return d;
 }
 
-/**
- * ✅ Mobile-like detection:
- * - Touch devices (pointer: coarse) OR
- * - width <= 1024 (covers phones + tablets + many “mobile landscape” cases)
- */
-function isMobileLikeNow() {
+function isMobileNow() {
   if (typeof window === "undefined") return false;
-  const mqCoarse = window.matchMedia?.("(pointer: coarse)").matches;
-  const mqHoverNone = window.matchMedia?.("(hover: none)").matches;
-  const mqWidth = window.matchMedia?.("(max-width: 1024px)").matches;
-  return (mqCoarse && mqHoverNone) || mqWidth;
+  return window.matchMedia("(max-width: 767px)").matches;
 }
 
-/* =========================
-   desktop sizing (no-touch)
-   + neat arc params
-========================= */
 function getDesktopCfg() {
-  if (typeof window === "undefined")
+  if (typeof window === "undefined") {
     return {
       cardW: 420,
-      gap: 52, // ✅ slightly tighter but still safe
-      arcY: 34, // ✅ neat arc step
+      sideScale: 0.82,
+      sideOpacity: 0.4,
+      sideY: 28,
+      centerY: 0,
+      xOffset: 35,
+      sideRotate: 6,
     };
+  }
 
   const w = window.innerWidth;
 
-  // laptops / tight desktops
-  if (w < 1280) return { cardW: 380, gap: 40, arcY: 30 };
+  if (w < 1100) {
+    return {
+      cardW: 320,
+      sideScale: 0.78,
+      sideOpacity: 0.3,
+      sideY: 20,
+      centerY: 0,
+      xOffset: 175,
+      sideRotate: 5,
+    };
+  }
 
-  // normal/large desktops
-  return { cardW: 420, gap: 52, arcY: 34 };
+  if (w < 1280) {
+    return {
+      cardW: 360,
+      sideScale: 0.8,
+      sideOpacity: 0.34,
+      sideY: 24,
+      centerY: 0,
+      xOffset: 205,
+      sideRotate: 5,
+    };
+  }
+
+  return {
+    cardW: 420,
+    sideScale: 0.82,
+    sideOpacity: 0.4,
+    sideY: 28,
+    centerY: 0,
+    xOffset: 235,
+    sideRotate: 6,
+  };
 }
 
 /* =========================
-   particles (lightweight)
+   particles
 ========================= */
 function Particles({ count = 28 }) {
   const reduce = useReducedMotion();
@@ -149,7 +166,7 @@ function Particles({ count = 28 }) {
 }
 
 /* =========================
-   word-by-word title (tight)
+   word-by-word title
 ========================= */
 function WordByWordTitle({ text, className = "", highlight = false, delay = 0 }) {
   const words = text.split(" ");
@@ -211,17 +228,15 @@ export default function SectionImpactArc() {
 
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-
-  const [isMobileLike, setIsMobileLike] = useState(() => isMobileLikeNow());
+  const [isMobile, setIsMobile] = useState(() => isMobileNow());
   const [desktopCfg, setDesktopCfg] = useState(() => getDesktopCfg());
-
   const [inView, setInView] = useState(false);
+
   const sectionRef = useRef(null);
-
-  const len = cards.length;
-
   const pauseTimer = useRef(null);
   const intervalRef = useRef(null);
+
+  const len = cards.length;
 
   const prev = () => setActive((a) => mod(a - 1, len));
   const next = () => setActive((a) => mod(a + 1, len));
@@ -234,9 +249,10 @@ export default function SectionImpactArc() {
 
   useEffect(() => {
     const onResize = () => {
-      setIsMobileLike(isMobileLikeNow());
+      setIsMobile(isMobileNow());
       setDesktopCfg(getDesktopCfg());
     };
+    onResize();
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", onResize);
     return () => {
@@ -249,24 +265,21 @@ export default function SectionImpactArc() {
     if (!sectionRef.current) return;
 
     const obs = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.55),
-      { threshold: [0, 0.25, 0.55, 0.8] }
+      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.35),
+      { threshold: [0, 0.2, 0.35, 0.55, 0.8] }
     );
 
     obs.observe(sectionRef.current);
     return () => obs.disconnect();
   }, []);
 
-  // ✅ Desktop auto-rotate (faster), StrictMode-safe
   useEffect(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
 
-    if (paused) return;
-    if (isMobileLike) return; // no auto on mobile/tablet
-    if (!inView) return;
+    if (paused || isMobile || !inView) return;
 
     intervalRef.current = setInterval(() => {
       setActive((a) => mod(a + 1, len));
@@ -278,7 +291,7 @@ export default function SectionImpactArc() {
         intervalRef.current = null;
       }
     };
-  }, [len, paused, isMobileLike, inView]);
+  }, [len, paused, isMobile, inView]);
 
   useEffect(() => {
     return () => {
@@ -290,22 +303,21 @@ export default function SectionImpactArc() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden font-mont [overflow-anchor:none]"
+      className="relative z-[1] -mb-16 sm:-mb-20 overflow-hidden bg-[#07070B] font-mont [overflow-anchor:none]"
       onTouchStart={() => pauseTemporarily(2600)}
       onWheel={() => pauseTemporarily(1600)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       style={{ contain: "layout paint" }}
     >
-      {/* ✅ FULL BACKGROUND IMAGE */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-x-0 top-0 bottom-[-90px]">
         <img
           src={portalImg}
           alt=""
           className="h-full w-full object-cover object-[55%_50%]"
           draggable="false"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/65 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/65 to-[#07070B]" />
         <div
           className="absolute inset-0 opacity-80"
           style={{
@@ -315,11 +327,11 @@ export default function SectionImpactArc() {
         />
       </div>
 
-      {/* ✅ PARTICLES OVERLAY */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#07070B]/80 to-[#07070B]" />
+
       <Particles count={28} />
 
-      <Container className="relative py-90 sm:py-28">
-        {/* Title */}
+      <Container className="relative pt-24 pb-32 sm:pt-28 sm:pb-36">
         <div className="mx-auto max-w-5xl text-center">
           <div className="text-xs tracking-[0.32em] text-white/70">TIMELINE</div>
 
@@ -334,13 +346,11 @@ export default function SectionImpactArc() {
           </p>
         </div>
 
-        {/* Carousel */}
         <div className="relative mt-14">
-          <div className="relative mx-auto h-[520px] max-w-[1100px]">
-            <div className="pointer-events-none absolute left-1/2 top-[330px] h-[220px] w-[720px] -translate-x-1/2 rounded-full bg-violet-400/15 blur-[70px]" />
+          {isMobile ? (
+            <div className="relative mx-auto h-[520px] max-w-[1100px]">
+              <div className="pointer-events-none absolute left-1/2 top-[330px] h-[220px] w-[720px] -translate-x-1/2 rounded-full bg-violet-400/15 blur-[70px]" />
 
-            {/* ✅ MOBILE: single centered card only */}
-            {isMobileLike ? (
               <div className="absolute left-1/2 top-0 -translate-x-1/2 w-[92vw] max-w-[420px]">
                 <motion.div
                   key={active}
@@ -352,107 +362,165 @@ export default function SectionImpactArc() {
                   <GlassCard data={cards[active]} isActive />
                 </motion.div>
               </div>
-            ) : (
-              // ✅ DESKTOP: NEAT arc layout (symmetry, no-touch, not messy)
-              cards.map((c, i) => {
-                const d = shortestDiff(i, active, len);
-                const abs = Math.abs(d);
 
-                // ✅ never-touch spacing
-                const cardW = desktopCfg.cardW;
-                const spacing = cardW + desktopCfg.gap;
+              <div className="absolute left-1/2 top-[448px] -translate-x-1/2 flex items-center justify-center gap-3 z-[60] w-max">
+                <button
+                  type="button"
+                  onClick={() => {
+                    pauseTemporarily();
+                    prev();
+                  }}
+                  className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
+                >
+                  Prev
+                </button>
 
-                // ✅ neat arc (fixed steps = cleaner than power curve)
-                const x = d * spacing;
-                const y =
-                  d === 0 ? 0 : abs === 1 ? desktopCfg.arcY : desktopCfg.arcY * 1.6;
-
-                // ✅ hierarchy (clean)
-                const scale = d === 0 ? 1 : abs === 1 ? 0.88 : 0.76;
-                const opacity = d === 0 ? 1 : abs === 1 ? 0.6 : 0.25;
-
-                const zIndex = d === 0 ? 50 : abs === 1 ? 30 : 10;
-                const blurClass = d === 0 ? "blur-0" : abs === 1 ? "blur-[2px]" : "blur-[6px]";
-
-                // ✅ allow clicking side cards too (more natural)
-                const canClick = abs <= 1;
-
-                return (
-                  <div
-                    key={i}
-                    className={`absolute top-0 left-1/2 -translate-x-1/2 ${blurClass}`}
-                    style={{
-                      width: cardW,
-                      zIndex,
-                      pointerEvents: canClick ? "auto" : "none",
-                    }}
-                  >
-                    <motion.div
-                      animate={{ x, y, scale, opacity }}
-                      transition={{ type: "spring", stiffness: 120, damping: 18, mass: 0.9 }}
-                      style={{ willChange: "transform, opacity" }}
+                <div className="flex items-center gap-2">
+                  {cards.map((_, i) => (
+                    <button
+                      type="button"
+                      key={i}
                       onClick={() => {
-                        if (abs <= 1) {
-                          pauseTemporarily(2600);
-                          setActive(i);
-                        }
+                        pauseTemporarily();
+                        setActive(i);
                       }}
-                    >
-                      <GlassCard data={c} isActive={d === 0} />
-                    </motion.div>
-                  </div>
-                );
-              })
-            )}
+                      className={`h-2.5 w-2.5 rounded-full transition ${
+                        i === active ? "bg-white" : "bg-white/35"
+                      }`}
+                      aria-label={`Go to ${i + 1}`}
+                    />
+                  ))}
+                </div>
 
-            {/* Controls */}
-            <div className="absolute left-1/2 top-[430px] -translate-x-1/2 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  pauseTemporarily();
-                  prev();
-                }}
-                className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
-              >
-                Prev
-              </button>
-
-              <div className="flex items-center gap-2">
-                {cards.map((_, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    onClick={() => {
-                      pauseTemporarily();
-                      setActive(i);
-                    }}
-                    className={`h-2.5 w-2.5 rounded-full transition ${
-                      i === active ? "bg-white" : "bg-white/35"
-                    }`}
-                    aria-label={`Go to ${i + 1}`}
-                  />
-                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    pauseTemporarily();
+                    next();
+                  }}
+                  className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
+                >
+                  Next
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  pauseTemporarily();
-                  next();
-                }}
-                className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
-              >
-                Next
-              </button>
-            </div>
-
-            {isMobileLike && (
-              <div className="pointer-events-none absolute left-1/2 top-[470px] -translate-x-1/2 text-[11px] text-white/55">
+              <div className="pointer-events-none absolute left-1/2 top-[486px] -translate-x-1/2 text-[11px] text-white/55">
                 Tap dots / Prev / Next to switch phases
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="relative h-[520px] overflow-visible">
+              <div className="pointer-events-none absolute left-[50vw] top-[255px] h-[240px] w-[720px] -translate-x-1/2 rounded-full bg-violet-400/15 blur-[75px]" />
+
+              {cards.map((c, i) => {
+                const d = shortestDiff(i, active, len);
+                const isCenter = d === 0;
+                const isLeft = d === -1 || d === 2;
+                const isRight = d === 1 || d === -2;
+
+                let x = 0;
+                let y = desktopCfg.centerY;
+                let scale = 1;
+                let opacity = 1;
+                let zIndex = 30;
+                let rotate = 0;
+                let filterBlur = "blur-0";
+
+                if (isLeft) {
+                  x = -desktopCfg.xOffset;
+                  y = desktopCfg.sideY;
+                  scale = desktopCfg.sideScale;
+                  opacity = desktopCfg.sideOpacity;
+                  zIndex = 10;
+                  rotate = -desktopCfg.sideRotate;
+                  filterBlur = "blur-[2px]";
+                }
+
+                if (isRight) {
+                  x = desktopCfg.xOffset;
+                  y = desktopCfg.sideY;
+                  scale = desktopCfg.sideScale;
+                  opacity = desktopCfg.sideOpacity;
+                  zIndex = 10;
+                  rotate = desktopCfg.sideRotate;
+                  filterBlur = "blur-[2px]";
+                }
+
+                return (
+                  <motion.div
+                    key={i}
+                    className={`absolute top-0 cursor-pointer ${filterBlur}`}
+                    style={{
+                      left: "20vw",
+                      width: desktopCfg.cardW,
+                      zIndex,
+                      transform: "translateX(-50%)",
+                    }}
+                    animate={{
+                      x,
+                      y,
+                      scale,
+                      opacity,
+                      rotate,
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 115,
+                      damping: 18,
+                      mass: 0.95,
+                    }}
+                    onClick={() => {
+                      pauseTemporarily(2600);
+                      setActive(i);
+                    }}
+                  >
+                    <GlassCard data={c} isActive={isCenter} />
+                  </motion.div>
+                );
+              })}
+
+              <div className="absolute left-1/2 top-[445px] -translate-x-1/2 flex items-center justify-center gap-3 z-[60] w-max">
+                <button
+                  type="button"
+                  onClick={() => {
+                    pauseTemporarily();
+                    prev();
+                  }}
+                  className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
+                >
+                  Prev
+                </button>
+
+                <div className="flex items-center gap-2">
+                  {cards.map((_, i) => (
+                    <button
+                      type="button"
+                      key={i}
+                      onClick={() => {
+                        pauseTemporarily();
+                        setActive(i);
+                      }}
+                      className={`h-2.5 w-2.5 rounded-full transition ${
+                        i === active ? "bg-white" : "bg-white/35"
+                      }`}
+                      aria-label={`Go to ${i + 1}`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    pauseTemporarily();
+                    next();
+                  }}
+                  className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur hover:bg-white/15"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </Container>
     </section>
