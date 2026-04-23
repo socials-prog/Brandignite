@@ -53,6 +53,9 @@ export default function Navbar() {
         clearCloseTimer();
         setSolutionsOpen(false);
         setHealthcareOpen(false);
+        setMobileOpen(false);
+        setMobileSolutionsOpen(false);
+        setMobileHealthcareOpen(false);
       }
     };
 
@@ -80,21 +83,28 @@ export default function Navbar() {
       "relative text-sm font-medium transition duration-300",
       isActive
         ? "text-slate-900"
-        : "text-slate-600 hover:text-slate-900",
+        : "text-slate-700 hover:text-slate-900",
+    ].join(" ");
+
+  const mobileLinkClass = ({ isActive }) =>
+    [
+      "block rounded-xl px-4 py-3 text-sm font-semibold transition duration-300",
+      isActive
+        ? "bg-[#5e35b1]/10 text-[#5e35b1]"
+        : "text-slate-900 hover:bg-slate-100 hover:text-slate-900",
     ].join(" ");
 
   const desktopMenuPanel =
-    "absolute left-0 top-full mt-2 w-80 overflow-visible rounded-[24px] border border-white/60 bg-white/75 shadow-[0_22px_60px_rgba(15,23,42,0.14)] backdrop-blur-2xl";
+    "absolute left-0 top-full mt-2 w-80 overflow-visible rounded-[24px] border border-white/60 bg-white/90 shadow-[0_22px_60px_rgba(15,23,42,0.14)] backdrop-blur-2xl";
 
   const glossyBorder =
-    "border border-white/60 bg-white/70 backdrop-blur-xl shadow-[0_10px_35px_rgba(2,6,23,0.08)]";
+    "border border-white/60 bg-white/80 backdrop-blur-xl shadow-[0_10px_35px_rgba(2,6,23,0.08)]";
 
   const submenuItemClass =
-    "group relative block overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 px-4 py-3 text-sm text-slate-700 transition-all duration-300 hover:-translate-y-[1px] hover:border-[#5e35b1]/30 hover:bg-white hover:text-[#5e35b1] hover:shadow-[0_12px_28px_rgba(94,53,177,0.14)]";
+    "group relative block overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 transition-all duration-300 hover:-translate-y-[1px] hover:border-[#5e35b1]/30 hover:bg-white hover:text-[#5e35b1] hover:shadow-[0_12px_28px_rgba(94,53,177,0.14)]";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 font-mont">
-      {/* Top brand accent */}
       <div
         className="absolute left-0 right-0 top-0 h-[2px]"
         style={{
@@ -102,7 +112,6 @@ export default function Navbar() {
         }}
       />
 
-      {/* SOLID NAVBAR */}
       <div
         className="border-b border-white/40 backdrop-blur-xl"
         style={{
@@ -112,7 +121,6 @@ export default function Navbar() {
         }}
       >
         <Container className="flex h-16 items-center justify-between">
-          {/* LOGO */}
           <NavLink to="/" className="flex items-center gap-3" onClick={closeAll}>
             <img src={logo} alt="Brand-Ignite" className="h-14 w-auto" />
 
@@ -135,7 +143,6 @@ export default function Navbar() {
             </div>
           </NavLink>
 
-          {/* DESKTOP NAV */}
           <nav className="hidden items-center gap-6 md:flex">
             <NavLink to="/" className={linkClass}>
               Home
@@ -145,7 +152,6 @@ export default function Navbar() {
               About Us
             </NavLink>
 
-            {/* SOLUTIONS */}
             <div
               className="relative"
               ref={solutionsWrapRef}
@@ -162,7 +168,7 @@ export default function Navbar() {
                     return next;
                   });
                 }}
-                className="inline-flex h-16 items-center gap-1 text-sm font-medium text-slate-600 transition duration-300 hover:text-slate-900"
+                className="inline-flex h-16 items-center gap-1 text-sm font-medium text-slate-700 transition duration-300 hover:text-slate-900"
               >
                 Solutions
                 <svg
@@ -178,7 +184,6 @@ export default function Navbar() {
 
               {solutionsOpen && (
                 <>
-                  {/* invisible hover extension so menu doesn't close while moving cursor */}
                   <div className="absolute left-0 top-full h-8 w-[22rem]" />
 
                   <div
@@ -214,7 +219,7 @@ export default function Navbar() {
 
                         {healthcareOpen && (
                           <div
-                            className="relative mt-3 ml-4 overflow-hidden rounded-[22px] border border-white/60 bg-white/70 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.10)] backdrop-blur-2xl"
+                            className="relative mt-3 ml-4 overflow-hidden rounded-[22px] border border-white/60 bg-white/80 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.10)] backdrop-blur-2xl"
                             onMouseEnter={openSolutionsMenu}
                             onMouseLeave={scheduleCloseSolutionsMenu}
                           >
@@ -272,11 +277,10 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          {/* CTA + MOBILE */}
           <div className="flex items-center gap-3">
             <NavLink
               to="/contact"
-              className="relative overflow-hidden rounded-xl bg-[#5e35b1] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_25px_rgba(94,53,177,0.28)] transition hover:-translate-y-[1px] hover:opacity-95"
+              className="hidden sm:inline-flex relative overflow-hidden rounded-xl bg-[#5e35b1] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_25px_rgba(94,53,177,0.28)] transition hover:-translate-y-[1px] hover:opacity-95"
               onClick={closeAll}
             >
               <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
@@ -284,113 +288,126 @@ export default function Navbar() {
             </NavLink>
 
             <button
-              className="rounded-xl p-2 transition hover:bg-slate-100 md:hidden"
+              className="rounded-xl border border-slate-300 bg-white/95 p-2 text-slate-900 shadow-sm transition hover:bg-white md:hidden"
               onClick={() => setMobileOpen((v) => !v)}
               type="button"
+              aria-label="Toggle mobile menu"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                className="text-slate-900"
+              >
                 <path
                   d="M4 7H20M4 12H20M4 17H20"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
                 />
               </svg>
             </button>
           </div>
         </Container>
 
-        {/* MOBILE MENU */}
         {mobileOpen && (
-          <div className="border-t border-white/40 bg-white/90 backdrop-blur-xl md:hidden">
+          <div className="border-t border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.10)] md:hidden">
             <Container className="py-3">
-              <NavLink to="/" onClick={closeAll} className="block px-3 py-2">
-                Home
-              </NavLink>
+              <div className="space-y-1">
+                <NavLink to="/" onClick={closeAll} className={mobileLinkClass}>
+                  Home
+                </NavLink>
 
-              <NavLink to="/about" onClick={closeAll} className="block px-3 py-2">
-                About Us
-              </NavLink>
+                <NavLink to="/about" onClick={closeAll} className={mobileLinkClass}>
+                  About Us
+                </NavLink>
 
-              <button
-                onClick={() => setMobileSolutionsOpen((v) => !v)}
-                className="flex w-full items-center justify-between px-3 py-2 text-left"
-                type="button"
-              >
-                <span>Solutions</span>
-                <svg
-                  className={`h-4 w-4 transition-transform ${
-                    mobileSolutionsOpen ? "rotate-180" : ""
-                  }`}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
+                <button
+                  onClick={() => setMobileSolutionsOpen((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+                  type="button"
                 >
-                  <path d="M5.23 7.21L10 11.94l4.77-4.73" />
-                </svg>
-              </button>
-
-              {mobileSolutionsOpen && (
-                <div className="ml-3 mt-2 overflow-hidden rounded-[22px] border border-white/60 bg-white/70 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.10)] backdrop-blur-2xl">
-                  <div className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
-
-                  <button
-                    onClick={() => setMobileHealthcareOpen((v) => !v)}
-                    className="relative mt-2 flex w-full items-center justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white/75 px-4 py-3 text-left font-medium text-slate-700 shadow-[0_10px_26px_rgba(2,6,23,0.06)] backdrop-blur-xl transition-all duration-300"
-                    type="button"
+                  <span>Solutions</span>
+                  <svg
+                    className={`h-4 w-4 text-slate-700 transition-transform ${
+                      mobileSolutionsOpen ? "rotate-180" : ""
+                    }`}
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
                   >
-                    <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-90" />
-                    <span>Healthcare</span>
-                    <svg
-                      className={`h-4 w-4 transition-transform ${
-                        mobileHealthcareOpen ? "rotate-180 text-[#5e35b1]" : ""
-                      }`}
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
+                    <path d="M5.23 7.21L10 11.94l4.77-4.73" />
+                  </svg>
+                </button>
+
+                {mobileSolutionsOpen && (
+                  <div className="ml-2 mt-2 overflow-hidden rounded-[20px] border border-slate-200 bg-slate-50 p-3 shadow-sm">
+                    <button
+                      onClick={() => setMobileHealthcareOpen((v) => !v)}
+                      className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50"
+                      type="button"
                     >
-                      <path d="M5.23 7.21L10 11.94l4.77-4.73" />
-                    </svg>
-                  </button>
-
-                  {mobileHealthcareOpen && (
-                    <div className="mt-3 ml-4 space-y-2">
-                      <NavLink
-                        to="/industries/healthcare/individual-doctor-brand"
-                        onClick={closeAll}
-                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
+                      <span>Healthcare</span>
+                      <svg
+                        className={`h-4 w-4 text-slate-700 transition-transform ${
+                          mobileHealthcareOpen ? "rotate-180 text-[#5e35b1]" : ""
+                        }`}
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
                       >
-                        Individual Doctor Brand
-                      </NavLink>
+                        <path d="M5.23 7.21L10 11.94l4.77-4.73" />
+                      </svg>
+                    </button>
 
-                      <NavLink
-                        to="/industries/healthcare/clinic"
-                        onClick={closeAll}
-                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
-                      >
-                        Clinics / Private Practices
-                      </NavLink>
+                    {mobileHealthcareOpen && (
+                      <div className="mt-3 ml-2 space-y-2">
+                        <NavLink
+                          to="/industries/healthcare/individual-doctor-brand"
+                          onClick={closeAll}
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                        >
+                          Individual Doctor Brand
+                        </NavLink>
 
-                      <NavLink
-                        to="/industries/healthcare/Superspeciality"
-                        onClick={closeAll}
-                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
-                      >
-                        Super-Specialty Hospitals
-                      </NavLink>
+                        <NavLink
+                          to="/industries/healthcare/clinic"
+                          onClick={closeAll}
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                        >
+                          Clinics / Private Practices
+                        </NavLink>
 
-                      <NavLink
-                        to="/industries/healthcare/Multispeciality"
-                        onClick={closeAll}
-                        className="block rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm"
-                      >
-                        Multi-Specialty Hospitals
-                      </NavLink>
-                    </div>
-                  )}
-                </div>
-              )}
+                        <NavLink
+                          to="/industries/healthcare/Superspeciality"
+                          onClick={closeAll}
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                        >
+                          Super-Specialty Hospitals
+                        </NavLink>
 
-              <NavLink to="/contact" onClick={closeAll} className="block px-3 py-2">
-                Contact
-              </NavLink>
+                        <NavLink
+                          to="/industries/healthcare/Multispeciality"
+                          onClick={closeAll}
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                        >
+                          Multi-Specialty Hospitals
+                        </NavLink>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <NavLink to="/contact" onClick={closeAll} className={mobileLinkClass}>
+                  Contact
+                </NavLink>
+
+                <NavLink
+                  to="/contact"
+                  onClick={closeAll}
+                  className="mt-2 block rounded-xl bg-[#5e35b1] px-4 py-3 text-center text-sm font-bold text-white shadow-[0_10px_25px_rgba(94,53,177,0.20)]"
+                >
+                  Book a Call
+                </NavLink>
+              </div>
             </Container>
           </div>
         )}
