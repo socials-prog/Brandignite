@@ -1,72 +1,112 @@
-import { useEffect, useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { Float, Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { lazy, Suspense, useEffect, useState } from "react";
 
-function PlanetModel() {
-  const { scene } = useGLTF("/img/tinyplanet-2829.glb");
-  return (
-    <primitive
-      object={scene}
-      scale={1.7}
-      position={[0, -0.35, 0]} // ✅ push model DOWN so head doesn't touch top
-    />
-  );
-}
+// Keep the 3D component and its dependencies outside
+// the initial JavaScript bundle.
+const TinyPlanetScene = lazy(() => import("./TinyPlanetScene"));
 
 export default function TinyPlanetFloat() {
+  const [canLoadPlanet, setCanLoadPlanet] = useState(false);
   const [show, setShow] = useState(true);
 
+  // Load the 3D scene only after a deliberate interaction.
+  // It remains disabled on mobile and for reduced-motion users.
   useEffect(() => {
-    let raf = 0;
+    if (typeof window === "undefined") return;
 
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        setShow(window.scrollY < 260);
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (isMobile || prefersReducedMotion) return;
+
+    const loadPlanet = () => {
+      setCanLoadPlanet(true);
+      removeInteractionListeners();
+    };
+
+    const removeInteractionListeners = () => {
+      window.removeEventListener("pointerdown", loadPlanet);
+      window.removeEventListener("keydown", loadPlanet);
+    };
+
+    // Do not use pointermove here. Lighthouse or normal mouse
+    // movement could otherwise trigger the heavy 3D download.
+    window.addEventListener("pointerdown", loadPlanet, {
+      once: true,
+      passive: true,
+    });
+
+    window.addEventListener("keydown", loadPlanet, {
+      once: true,
+    });
+
+    return removeInteractionListeners;
+  }, []);
+
+  // Hide the planet when the visitor scrolls beyond the hero.
+  useEffect(() => {
+    if (!canLoadPlanet || typeof window === "undefined") return;
+
+    let animationFrameId = 0;
+    let previousShowState = window.scrollY < 260;
+
+    setShow(previousShowState);
+
+    const handleScroll = () => {
+      if (animationFrameId) return;
+
+      animationFrameId = window.requestAnimationFrame(() => {
+        animationFrameId = 0;
+
+        const nextShowState = window.scrollY < 260;
+
+        if (nextShowState !== previousShowState) {
+          previousShowState = nextShowState;
+          setShow(nextShowState);
+        }
       });
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", handleScroll);
+
+      if (animationFrameId) {
+        window.cancelAnimationFrame(animationFrameId);
+      }
     };
-  }, []);
+  }, [canLoadPlanet]);
+
+  if (!canLoadPlanet) {
+    return null;
+  }
 
   return (
     <div
-className="pointer-events-none absolute -left-6 top-[58%] z-[9999] hidden -translate-y-1/2 md:block"
-      style={{
-        opacity: show ? 1 : 0,
-        transform: show
-          ? "translateY(-50%) translateX(0px)"
-          : "translateY(-50%) translateX(-10px)",
-        transition: "opacity 260ms ease, transform 260ms ease",
-        willChange: "opacity, transform",
-      }}
+      aria-hidden="true"
+      className={`
+        pointer-events-none
+        absolute -left-6 top-[58%] z-[30]
+        hidden md:block
+        transition-[opacity,transform]
+        duration-300 ease-out
+        ${
+          show
+            ? "translate-x-0 -translate-y-1/2 opacity-100"
+            : "-translate-x-3 -translate-y-1/2 opacity-0"
+        }
+      `}
     >
-      {/* ✅ Give MORE height so nothing clips */}
-      <div className="h-[320px] w-[260px] sm:h-[360px] sm:w-[300px] overflow-visible">
-        <Canvas
-          camera={{ position: [0, 1.25, 3.4], fov: 45 }}
-          style={{ overflow: "visible" }}
-        >
-          <ambientLight intensity={0.95} />
-          <directionalLight position={[3, 4, 2]} intensity={1.2} />
-          <Environment preset="city" />
-
-          {/* ✅ Reduce floatIntensity so it doesn't bounce into top */}
-          <Float speed={0.9} rotationIntensity={0.8} floatIntensity={0.25}>
-            <PlanetModel />
-          </Float>
-
-          <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />
-        </Canvas>
+      <div className="h-[320px] w-[260px] overflow-visible sm:h-[360px] sm:w-[300px]">
+        <Suspense fallback={null}>
+          <TinyPlanetScene />
+        </Suspense>
       </div>
     </div>
   );
 }
-
-useGLTF.preload("/img/tinyplanet-2829.glb");

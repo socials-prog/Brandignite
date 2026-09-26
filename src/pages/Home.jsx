@@ -5,18 +5,20 @@
 // ✅ Homepage SEO improved: keywords, og:image, twitter:image, WebSite schema, semantic H1, SEO text block
 
 import { NavLink } from "react-router-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Container from "../components/Container";
 import Reveal from "../components/Reveal";
 
-import SectionPhilosophy from "../components/SectionPhilosophy";
-import SectionWhoWeWorkWith from "../components/SectionWhoWeWorkWith";
-import SectionHowWeWork from "../components/SectionHowWeWork";
+// ✅ Lazy-load below-fold sections so they do not enter the first JS work
+const SectionPhilosophy = lazy(() => import("../components/SectionPhilosophy"));
+const SectionWhoWeWorkWith = lazy(() => import("../components/SectionWhoWeWorkWith"));
+const SectionHowWeWork = lazy(() => import("../components/SectionHowWeWork"));
+const SectionImpactArc = lazy(() => import("../components/SectionImpactArc"));
+const SectionSplitReveal = lazy(() => import("../components/SectionSplitReveal"));
+const Footer = lazy(() => import("../components/Footer"));
 
-import TinyPlanetFloat from "../components/TinyPlanetFloat";
-import SectionImpactArc from "../components/SectionImpactArc";
-import SectionSplitReveal from "../components/SectionSplitReveal";
-import Footer from "../components/Footer";
+// ✅ TinyPlanet may be visual-heavy, so load it only after hero is stable
+const TinyPlanetFloat = lazy(() => import("../components/TinyPlanetFloat"));
 
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import fallingImg from "../assets/img/Screenshot_2025-12-19_185202-removebg-preview.png";
@@ -24,6 +26,16 @@ import owlImg from "../assets/img/aaxs-removebg-preview.png";
 
 // ✅ Increase / decrease popup time here:
 const POPUP_MS = 20000; // 20 seconds
+
+// ✅ Reserve space for lazy-loaded sections to avoid CLS/layout jump
+const SECTION_HEIGHTS = {
+  philosophy: "560px",
+  howWeWork: "620px",
+  impact: "620px",
+  who: "620px",
+  split: "560px",
+  footer: "360px",
+};
 
 function getOrbitY() {
   return typeof window !== "undefined" ? window.innerHeight * 0.5 : 420;
@@ -224,6 +236,10 @@ function FallingBrandElement() {
     <motion.img
       src={fallingImg}
       alt="Brand accent"
+      width="160"
+      height="160"
+      decoding="async"
+      fetchpriority="low"
       draggable={false}
       className="
         pointer-events-none fixed right-3 top-3
@@ -242,73 +258,6 @@ function FallingBrandElement() {
         willChange: "transform, opacity",
       }}
     />
-  );
-}
-
-/* =========================
-   ✅ MOBILE GLB (ONLY MOBILE VIEW)
-   ========================= */
-function MobileFallingGLB() {
-  const { scrollYProgress } = useScroll();
-  const END = 0.12;
-
-  const y = useTransform(scrollYProgress, [0, END], [0, 520]);
-  const x = useTransform(scrollYProgress, [0, END], [0, -170]);
-  const rotate = useTransform(scrollYProgress, [0, END], [-14, 22]);
-  const scale = useTransform(scrollYProgress, [0, END], [1, 0.92]);
-
-  const opacity = useTransform(scrollYProgress, (v) => {
-    const t = Math.min(Math.max(v / END, 0), 1);
-    const yNow = 520 * t;
-
-    const orbitY = getOrbitY();
-    const targetY = orbitY - 80;
-
-    const startFade = targetY - 80;
-    const endFade = targetY + 20;
-
-    if (yNow < startFade) return 1;
-    if (yNow > endFade) return 0;
-
-    const p = (yNow - startFade) / (endFade - startFade);
-    return 1 - p;
-  });
-
-  return (
-    <motion.div
-      className="
-        pointer-events-none fixed right-3 top-3 z-[90]
-        sm:hidden
-      "
-      style={{
-        x,
-        y,
-        rotate,
-        opacity,
-        scale,
-        width: "clamp(72px, 14vw, 140px)",
-        height: "clamp(72px, 14vw, 140px)",
-        willChange: "transform, opacity",
-      }}
-    >
-      <model-viewer
-        src="/img/tinyplanet-2829.glb"
-        auto-rotate
-        rotation-per-second="20deg"
-        camera-controls={false}
-        disable-zoom
-        interaction-prompt="none"
-        exposure="1.1"
-        shadow-intensity="0"
-        style={{
-          width: "100%",
-          height: "100%",
-          background: "transparent",
-          display: "block",
-          filter: "drop-shadow(0 30px 70px rgba(0,0,0,0.35))",
-        }}
-      />
-    </motion.div>
   );
 }
 
@@ -421,6 +370,9 @@ function OrbitCluster() {
               <img
                 src={owlImg}
                 alt="Brand Owl"
+                width="155"
+                height="155"
+                decoding="async"
                 draggable={false}
                 style={{
                   width: "clamp(92px, 14vw, 155px)",
@@ -518,9 +470,28 @@ function OrbitCluster() {
   );
 }
 
+function LazyBlock({ children }) {
+  return <Suspense fallback={null}>{children}</Suspense>;
+}
+
+function SectionReserve({ children, minHeight, innerRef }) {
+  return (
+    <div
+      ref={innerRef}
+      className="py-2 sm:py-4"
+      style={{
+        minHeight,
+        contentVisibility: "auto",
+        containIntrinsicSize: minHeight,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function Home() {
   const titleRef = useRef(null);
-  const [motionState, setMotionState] = useState({ s: 0.86, y: 26, r: -1.5 });
 
   const [popupOpen, setPopupOpen] = useState(false);
 
@@ -529,6 +500,48 @@ export default function Home() {
   const dismissedWhileInViewRef = useRef(false);
 
   const isSmall = useIsSmallScreen(1024);
+  const [loadBelowFold, setLoadBelowFold] = useState(false);
+  const [loadTinyPlanet, setLoadTinyPlanet] = useState(false);
+
+  // ✅ Delay below-fold JS until after initial load or user interaction.
+  // This helps mobile PageSpeed because sections below hero do not compete with first paint.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let belowFoldTimer = 0;
+    let tinyPlanetTimer = 0;
+
+    const loadSections = () => {
+      setLoadBelowFold(true);
+      if (!isSmall) setLoadTinyPlanet(true);
+    };
+
+    const scheduleLoad = () => {
+      belowFoldTimer = window.setTimeout(() => setLoadBelowFold(true), 1600);
+      tinyPlanetTimer = window.setTimeout(() => {
+        if (!isSmall) setLoadTinyPlanet(true);
+      }, 2600);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleLoad();
+    } else {
+      window.addEventListener("load", scheduleLoad, { once: true });
+    }
+
+    window.addEventListener("scroll", loadSections, { once: true, passive: true });
+    window.addEventListener("click", loadSections, { once: true });
+    window.addEventListener("touchstart", loadSections, { once: true, passive: true });
+
+    return () => {
+      window.clearTimeout(belowFoldTimer);
+      window.clearTimeout(tinyPlanetTimer);
+      window.removeEventListener("load", scheduleLoad);
+      window.removeEventListener("scroll", loadSections);
+      window.removeEventListener("click", loadSections);
+      window.removeEventListener("touchstart", loadSections);
+    };
+  }, [isSmall]);
 
   // ✅ ALWAYS open Home at top (fix mobile opening mid-page)
   useEffect(() => {
@@ -634,41 +647,8 @@ export default function Home() {
     setPopupOpen(true);
   };
 
-  // ✅ hero motion state effect
-  useEffect(() => {
-    let raf = 0;
-    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const el = titleRef.current;
-        if (!el) return;
-
-        const rect = el.getBoundingClientRect();
-        const vh = window.innerHeight || 800;
-
-        const progress = clamp(1 - rect.top / (vh * 0.75), 0, 1);
-
-        setMotionState({
-          s: 0.86 + progress * 0.28,
-          y: 26 - progress * 26,
-          r: -1.5 + progress * 1.5,
-        });
-      });
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
+  // ✅ Hero title kept visually stable to reduce CLS.
+  // Scroll animations are kept on decorative elements only, not on the main H1 layout.
 
   // ✅ Auto close after POPUP_MS whenever popup opens
   useEffect(() => {
@@ -722,8 +702,9 @@ export default function Home() {
     <main className="relative bg-white font-mont overflow-x-hidden" style={{ overflowX: "clip" }}>
       <PracticePopup open={popupOpen} onClose={closePopup} />
 
-      {/* ✅ ONLY MOBILE uses GLB, desktop keeps your exact current image */}
-      {isSmall ? <MobileFallingGLB /> : <FallingBrandElement />}
+      {/* ✅ Speed fix: do not load mobile GLB/model-viewer on first screen.
+          Keeping only the lighter image element on desktop avoids extra mobile JS/network work. */}
+      {!isSmall && <FallingBrandElement />}
 
       {/* ✅ SEO-only text block (helps Google index SPAs) */}
       <section className="sr-only">
@@ -781,10 +762,8 @@ export default function Home() {
                     isSmall ? { duration: 0.65, ease: [0.22, 1, 0.36, 1] } : undefined
                   }
                   style={{
-                    transform: `translateY(${motionState.y}px) rotate(${motionState.r}deg) scale(${motionState.s})`,
+                    transform: "none",
                     transformOrigin: "left bottom",
-                    transition: "transform 140ms ease-out",
-                    willChange: "transform",
                   }}
                 >
                   BRAND <span className="text-white">IGNITE</span>
@@ -836,30 +815,58 @@ export default function Home() {
           <div className="h-[34vh] sm:h-[45vh]" />
         </Container>
 
-        <TinyPlanetFloat />
+        
       </section>
 
-      <div className="py-2 sm:py-4">
-        <SectionPhilosophy />
-      </div>
+      {/* ✅ Keep all sections, but reserve their height before lazy code loads.
+          This avoids the large CLS jump while still improving initial load. */}
+      <SectionReserve minHeight={SECTION_HEIGHTS.philosophy}>
+        {loadBelowFold && (
+          <LazyBlock>
+            <SectionPhilosophy />
+          </LazyBlock>
+        )}
+      </SectionReserve>
 
-      <div ref={practiceTriggerRef} className="py-2 sm:py-4">
-        <SectionHowWeWork />
-      </div>
+      <SectionReserve minHeight={SECTION_HEIGHTS.howWeWork} innerRef={practiceTriggerRef}>
+        {loadBelowFold && (
+          <LazyBlock>
+            <SectionHowWeWork />
+          </LazyBlock>
+        )}
+      </SectionReserve>
 
-      <div className="py-2 sm:py-4">
-        <SectionImpactArc />
-      </div>
+      <SectionReserve minHeight={SECTION_HEIGHTS.impact}>
+        {loadBelowFold && (
+          <LazyBlock>
+            <SectionImpactArc />
+          </LazyBlock>
+        )}
+      </SectionReserve>
 
-      <div className="py-2 sm:py-4">
-        <SectionWhoWeWorkWith />
-      </div>
+      <SectionReserve minHeight={SECTION_HEIGHTS.who}>
+        {loadBelowFold && (
+          <LazyBlock>
+            <SectionWhoWeWorkWith />
+          </LazyBlock>
+        )}
+      </SectionReserve>
 
-      <div className="py-2 sm:py-4">
-        <SectionSplitReveal />
-      </div>
+      <SectionReserve minHeight={SECTION_HEIGHTS.split}>
+        {loadBelowFold && (
+          <LazyBlock>
+            <SectionSplitReveal />
+          </LazyBlock>
+        )}
+      </SectionReserve>
 
-      <Footer />
+      <SectionReserve minHeight={SECTION_HEIGHTS.footer}>
+        {loadBelowFold && (
+          <LazyBlock>
+            <Footer />
+          </LazyBlock>
+        )}
+      </SectionReserve>
     </main>
   );
 }

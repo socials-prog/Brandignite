@@ -1,36 +1,58 @@
-import { useEffect, useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { Float, Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { lazy, Suspense, useEffect, useState } from "react";
 
-function Model() {
-  const { scene } = useGLTF("/img/cute-skeleton-mage-character-2439.glb");
-  return <primitive object={scene} scale={2.4} position={[0, -0.8, 0]} />;
-}
+const ThreeHeroScene = lazy(() => import("./ThreeHeroScene"));
 
 export default function HeroModel() {
   const [show, setShow] = useState(true);
+  const [canLoadModel, setCanLoadModel] = useState(false);
+
+  useEffect(() => {
+    const checkDeviceAndLoad = () => {
+      const isSmallMobile = window.innerWidth < 768;
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (!isSmallMobile && !reduceMotion) {
+        window.setTimeout(() => {
+          setCanLoadModel(true);
+        }, 2200);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      checkDeviceAndLoad();
+    } else {
+      window.addEventListener("load", checkDeviceAndLoad, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", checkDeviceAndLoad);
+    };
+  }, []);
 
   useEffect(() => {
     let raf = 0;
 
     const onScroll = () => {
       if (raf) return;
+
       raf = requestAnimationFrame(() => {
         raf = 0;
-
-        // ✅ visible only near the top
-        // change 220 to control when it vanishes
         setShow(window.scrollY < 220);
       });
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
+
+  if (!canLoadModel) return null;
 
   return (
     <div
@@ -43,21 +65,10 @@ export default function HeroModel() {
       }}
     >
       <div className="h-[320px] w-[560px] sm:h-[360px] sm:w-[680px]">
-        <Canvas camera={{ position: [0, 1.4, 4], fov: 42 }}>
-          <ambientLight intensity={0.9} />
-          <directionalLight position={[3, 5, 2]} intensity={1.3} />
-          <Environment preset="city" />
-
-          {/* subtle float only, no zoom */}
-          <Float speed={1.0} rotationIntensity={0.35} floatIntensity={0.45}>
-            <Model />
-          </Float>
-
-          <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />
-        </Canvas>
+        <Suspense fallback={null}>
+          <ThreeHeroScene />
+        </Suspense>
       </div>
     </div>
   );
 }
-
-useGLTF.preload("/img/cute-skeleton-mage-character-2439.glb");

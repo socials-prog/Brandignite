@@ -88,7 +88,7 @@ export default function Navbar() {
 
   const mobileLinkClass = ({ isActive }) =>
     [
-      "block rounded-xl px-4 py-3 text-sm font-semibold transition duration-300",
+      "block rounded-xl px-4 py-3 text-center text-sm font-semibold transition duration-300",
       isActive
         ? "bg-[#5e35b1]/10 text-[#5e35b1]"
         : "text-slate-900 hover:bg-slate-100 hover:text-slate-900",
@@ -147,6 +147,10 @@ export default function Navbar() {
             <NavLink to="/" className={linkClass}>
               Home
             </NavLink>
+            
+            <NavLink to="/new-home" className={linkClass}>
+  New Home
+</NavLink>
 
             <NavLink to="/about" className={linkClass}>
               About Us
@@ -265,6 +269,15 @@ export default function Navbar() {
                             </div>
                           </div>
                         )}
+
+                        <NavLink
+                          to="/industries/fmcg"
+                          onClick={closeAll}
+                          className={`mt-3 ${submenuItemClass}`}
+                        >
+                          <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80" />
+                          <span className="relative">FMCG</span>
+                        </NavLink>
                       </div>
                     </div>
                   </div>
@@ -312,7 +325,7 @@ export default function Navbar() {
 
         {mobileOpen && (
           <div className="border-t border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.10)] md:hidden">
-            <Container className="py-3">
+            <Container className="py-4">
               <div className="space-y-1">
                 <NavLink to="/" onClick={closeAll} className={mobileLinkClass}>
                   Home
@@ -324,12 +337,12 @@ export default function Navbar() {
 
                 <button
                   onClick={() => setMobileSolutionsOpen((v) => !v)}
-                  className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+                  className="relative flex w-full items-center justify-center rounded-xl px-12 py-3 text-center text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
                   type="button"
                 >
                   <span>Solutions</span>
                   <svg
-                    className={`h-4 w-4 text-slate-700 transition-transform ${
+                    className={`absolute right-4 h-4 w-4 text-slate-700 transition-transform ${
                       mobileSolutionsOpen ? "rotate-180" : ""
                     }`}
                     viewBox="0 0 20 20"
@@ -343,12 +356,12 @@ export default function Navbar() {
                   <div className="ml-2 mt-2 overflow-hidden rounded-[20px] border border-slate-200 bg-slate-50 p-3 shadow-sm">
                     <button
                       onClick={() => setMobileHealthcareOpen((v) => !v)}
-                      className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50"
+                      className="relative flex w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-12 py-3 text-center text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50"
                       type="button"
                     >
                       <span>Healthcare</span>
                       <svg
-                        className={`h-4 w-4 text-slate-700 transition-transform ${
+                        className={`absolute right-4 h-4 w-4 text-slate-700 transition-transform ${
                           mobileHealthcareOpen ? "rotate-180 text-[#5e35b1]" : ""
                         }`}
                         viewBox="0 0 20 20"
@@ -363,7 +376,7 @@ export default function Navbar() {
                         <NavLink
                           to="/industries/healthcare/individual-doctor-brand"
                           onClick={closeAll}
-                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
                         >
                           Individual Doctor Brand
                         </NavLink>
@@ -371,7 +384,7 @@ export default function Navbar() {
                         <NavLink
                           to="/industries/healthcare/clinic"
                           onClick={closeAll}
-                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
                         >
                           Clinics / Private Practices
                         </NavLink>
@@ -379,7 +392,7 @@ export default function Navbar() {
                         <NavLink
                           to="/industries/healthcare/Superspeciality"
                           onClick={closeAll}
-                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
                         >
                           Super-Specialty Hospitals
                         </NavLink>
@@ -387,12 +400,20 @@ export default function Navbar() {
                         <NavLink
                           to="/industries/healthcare/Multispeciality"
                           onClick={closeAll}
-                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
+                          className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-50"
                         >
                           Multi-Specialty Hospitals
                         </NavLink>
                       </div>
                     )}
+
+                    <NavLink
+                      to="/industries/fmcg"
+                      onClick={closeAll}
+                      className="mt-3 block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50"
+                    >
+                      FMCG
+                    </NavLink>
                   </div>
                 )}
 

@@ -1,32 +1,53 @@
 // src/App.jsx
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { useEffect } from "react";
-
+import FMCGPage from "./pages/FMCGPage";
 import Navbar from "./components/Navbar";
-
-import Home from "./pages/Home";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import Healthcare from "./pages/Healthcare";
-import BrandIgnite from "./pages/Individualdoc";
-import IndustriesManufacturing from "./pages/IndustriesManufacturing";
-
-import Multispeciality from "./pages/Multispeciality";
-import SuperSpeciality from "./pages/Superspeciality";
+import "./App.css";
 
 
-import Clinic from "./pages/Clinic";
-import { initMetaPixel, trackPageView } from "./metaPixel";
+import NewHome from "./pages/NewHome";
 
-function PixelTracker() {
+
+// Lazy loaded pages
+const Home = lazy(() => import("./pages/Home"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Healthcare = lazy(() => import("./pages/Healthcare"));
+const BrandIgnite = lazy(() => import("./pages/Individualdoc"));
+const IndustriesManufacturing = lazy(() =>
+  import("./pages/IndustriesManufacturing")
+);
+const Multispeciality = lazy(() => import("./pages/Multispeciality"));
+const SuperSpeciality = lazy(() => import("./pages/Superspeciality"));
+const Clinic = lazy(() => import("./pages/Clinic"));
+
+function PageLoader() {
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        width: "100%",
+        background: "#080014",
+      }}
+    />
+  );
+}
+
+function RouteTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    initMetaPixel();
-  }, []);
+    // Track route changes only after tracking scripts are loaded from index.html
+    if (window.gtag) {
+      window.gtag("config", "G-00RYVFGSNX", {
+        page_path: location.pathname + location.search,
+      });
+    }
 
-  useEffect(() => {
-    trackPageView();
+    if (window.fbq) {
+      window.fbq("track", "PageView");
+    }
   }, [location]);
 
   return null;
@@ -35,30 +56,52 @@ function PixelTracker() {
 export default function App() {
   return (
     <>
-      <PixelTracker />
+      <RouteTracker />
 
       <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
 
-        <Route path="/industries/healthcare" element={<Healthcare />} />
-<Route
-  path="/industries/healthcare/individual-doctor-brand"
-  element={<BrandIgnite />}
-/>        <Route
-          path="/industries/manufacturing"
-          element={<IndustriesManufacturing />}
+          <Route path="/industries/healthcare" element={<Healthcare />} />
 
-        />
-        <Route path="industries/healthcare/clinic" element={<Clinic />} />
-        <Route path="industries/healthcare/Superspeciality" element={< SuperSpeciality/>} />
-  <Route 
-    path="/industries/healthcare/Multispeciality" 
-    element={<Multispeciality />} 
-  />      </Routes>
+          <Route
+            path="/industries/healthcare/individual-doctor-brand"
+            element={<BrandIgnite />}
+          />
+
+          <Route
+            path="/industries/manufacturing"
+            element={<IndustriesManufacturing />}
+          />
+
+          <Route
+            path="/industries/healthcare/clinic"
+            element={<Clinic />}
+          />
+
+          <Route
+            path="/industries/healthcare/superspeciality"
+            element={<SuperSpeciality />}
+          />
+<Route path="/industries/fmcg" element={<FMCGPage />} />
+          <Route
+            path="/industries/healthcare/multispeciality"
+            element={<Multispeciality />}
+          />
+
+
+          <Route path="/new-home" element={<NewHome />} />
+
+          
+        </Routes>
+
+
+
+      </Suspense>
     </>
   );
 }

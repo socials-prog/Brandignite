@@ -7,50 +7,27 @@
     <!-- Viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Google Analytics (GA4) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-00RYVFGSNX"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag("js", new Date());
-      gtag("config", "G-00RYVFGSNX");
-    </script>
-
-    <!-- META PIXEL -->
-    <script>
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;
-      n.push=n;
-      n.loaded=!0;
-      n.version='2.0';
-      n.queue=[];
-      t=b.createElement(e);
-      t.async=!0;
-      t.src=v;
-      s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}
-      (window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-
-      fbq('init', '954990716867124'); 
-      fbq('track', 'PageView');
-    </script>
-
     <!-- Title -->
     <title>Brand-Ignite | Branding & Growth Partner</title>
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link 
+
+    <!-- Google Fonts: non-blocking load -->
+    <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+      />
+    </noscript>
 
     <!-- FAVICONS -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -60,7 +37,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Optional: Brand identity -->
+    <!-- Brand identity -->
     <meta name="application-name" content="Brand-Ignite" />
     <meta name="theme-color" content="#000000" />
 
@@ -74,26 +51,84 @@
         "logo": "https://brand-ignite.com/android-chrome-192x192.png"
       }
     </script>
-
-    <!-- model-viewer -->
-    <script
-      type="module"
-      src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"
-    ></script>
   </head>
 
   <body>
-
-    <!-- META PIXEL (noscript fallback) -->
-    <noscript>
-      <img height="1" width="1" style="display:none"
-      src="https://www.facebook.com/tr?id=954990716867124&ev=PageView&noscript=1"/>
-    </noscript>
-
     <div id="root"></div>
 
     <!-- React entry -->
     <script type="module" src="/src/main.jsx"></script>
 
+    <!-- Delayed Google Analytics + Meta Pixel -->
+    <script>
+      function loadTrackingScripts() {
+        if (window.trackingLoaded) return;
+        window.trackingLoaded = true;
+
+        // Google Analytics GA4
+        var gaScript = document.createElement("script");
+        gaScript.async = true;
+        gaScript.src = "https://www.googletagmanager.com/gtag/js?id=G-00RYVFGSNX";
+        document.head.appendChild(gaScript);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+
+        gtag("js", new Date());
+        gtag("config", "G-00RYVFGSNX");
+
+        // Meta Pixel
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod
+              ? n.callMethod.apply(n, arguments)
+              : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = true;
+          n.version = "2.0";
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = true;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(
+          window,
+          document,
+          "script",
+          "https://connect.facebook.net/en_US/fbevents.js"
+        );
+
+        fbq("init", "954990716867124");
+        fbq("track", "PageView");
+      }
+
+      // Load after page becomes stable
+      window.addEventListener("load", function () {
+        setTimeout(loadTrackingScripts, 3000);
+      });
+
+      // Or load earlier when user interacts
+      window.addEventListener("scroll", loadTrackingScripts, { once: true });
+      window.addEventListener("click", loadTrackingScripts, { once: true });
+      window.addEventListener("mousemove", loadTrackingScripts, { once: true });
+      window.addEventListener("touchstart", loadTrackingScripts, { once: true });
+    </script>
+
+    <!-- Meta Pixel noscript fallback -->
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display:none"
+        src="https://www.facebook.com/tr?id=954990716867124&ev=PageView&noscript=1"
+      />
+    </noscript>
   </body>
 </html>

@@ -467,7 +467,7 @@ function TrustDesignedSection({ BRAND, imageSrc, points }) {
           <p className="text-[12px] font-medium tracking-[0.28em] text-black/40">TRUST SYSTEM</p>
 
           <h2 className="mt-4 text-balance text-[46px] font-semibold leading-[0.95] tracking-tight md:text-[92px]">
-            <span
+            <span   
               className="bg-clip-text text-transparent"
               style={{ backgroundImage: `linear-gradient(90deg, ${BRAND.a}, ${BRAND.b}, ${BRAND.c})` }}
             >
